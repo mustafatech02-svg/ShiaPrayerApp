@@ -1,0 +1,176 @@
+package com.shiaprayer.app;
+
+import android.app.*;
+import android.content.*;
+import android.net.Uri;
+import android.os.Bundle;
+import android.provider.OpenableColumns;
+import android.view.*;
+import android.widget.*;
+import java.util.*;
+
+public class MainActivity extends Activity {
+    private static final int PICK_QURAN = 10, PICK_ADHAN = 11;
+    private final String[] prayers = {"الفجر", "الظهر", "العصر", "المغرب", "العشاء"};
+    private final String[] keys = {"fajr","dhuhr","asr","maghrib","isha"};
+    private EditText[] times = new EditText[5];
+    private TextView quranName, adhanName, status;
+    private android.content.SharedPreferences prefs;
+    private Uri quranUri, adhanUri;
+
+    @Override public void onCreate(Bundle b) {
+        super.onCreate(b);
+        prefs = getSharedPreferences("settings", MODE_PRIVATE);
+        quranUri = uriOrNull(prefs.getString("quran_uri", null));
+        adhanUri = uriOrNull(prefs.getString("adhan_uri", null));
+        buildUi();
+    }
+
+    private Uri uriOrNull(String s) { try { return s == null ? null : Uri.parse(s); } catch(Exception e){ return null; } }
+
+    private void buildUi() {
+        ScrollView scroll = new ScrollView(this);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(20), dp(24), dp(20), dp(28));
+        root.setBackgroundColor(0xFFF5F7F5);
+        scroll.addView(root);
+
+        TextView title = text("صلاة | Shia Prayer", 26, 0xFF155C46);
+        title.setGravity(Gravity.CENTER);
+        root.addView(title);
+        TextView sub = text("تطبيق تجريبي لمواقيت الصلاة والقرآن والأذان", 14, 0xFF52635B);
+        sub.setGravity(Gravity.CENTER);
+        root.addView(sub);
+        addSpace(root, 18);
+
+        cardTitle(root, "مواقيت الصلاة");
+        TextView note = text("أدخل أوقات مدينتك من الجدول الموثوق. هذه النسخة لا تجلب مواقيت مكتب السيد السيستاني تلقائياً بعد.", 14, 0xFF805A1B);
+        root.addView(note);
+        addSpace(root, 8);
+
+        for (int i=0;i<5;i++) {
+            LinearLayout row = new LinearLayout(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            TextView label = text(prayers[i], 16, 0xFF25352E);
+            row.addView(label, new LinearLayout.LayoutParams(0, dp(48), 1));
+            EditText input = new EditText(this);
+            input.setSingleLine(true);
+            input.setHint("HH:MM");
+            input.setText(prefs.getString(keys[i], ""));
+            input.setInputType( android.text.InputType.TYPE_CLASS_DATETIME | android.text.InputType.TYPE_DATETIME_VARIATION_TIME);
+            input.setEms(6);
+            times[i] = input;
+            row.addView(input);
+            root.addView(row);
+        }
+
+        addSpace(root, 16);
+        cardTitle(root, "صوت القرآن الكريم");
+        quranName = text(fileLabel(quranUri, "لم يتم اختيار صوت القرآن"), 14, 0xFF52635B);
+        root.addView(quranName);
+        Button pickQ = button("اختيار / إضافة صوت القرآن");
+        pickQ.setOnClickListener(v -> pickFile(PICK_QURAN));
+        root.addView(pickQ);
+
+        addSpace(root, 14);
+        cardTitle(root, "صوت الأذان");
+        adhanName = text(fileLabel(adhanUri, "لم يتم اختيار صوت الأذان"), 14, 0xFF52635B);
+        root.addView(adhanName);
+        Button pickA = button("اختيار / إضافة صوت الأذان");
+        pickA.setOnClickListener(v -> pickFile(PICK_ADHAN));
+        root.addView(pickA);
+
+        addSpace(root, 14);
+        cardTitle(root, "التشغيل التلقائي");
+        TextView qBefore = text("تشغيل القرآن قبل الأذان بـ 10 دقائق (المدة المعتمدة)", 15, 0xFF25352E);
+        root.addView(qBefore);
+        status = text("لم يتم حفظ جدول الصلاة بعد.", 13, 0xFF52635B);
+        root.addView(status);
+
+        Button save = button("حفظ الإعدادات");
+        save.setOnClickListener(v -> saveSettings());
+        root.addView(save);
+        Button schedule = button("تفعيل جدول التنبيهات");
+        schedule.setOnClickListener(v -> {
+            saveSettings();
+            status.setText("تم حفظ الأوقات. جدولة التنبيهات الكاملة ستُفعّل في إصدار التشغيل التالي.");
+            new AlertDialog.Builder(this).setTitle("تنبيه").setMessage("هذه حزمة بداية قابلة للبناء والتجربة. لا تعتمد عليها حالياً كمنبّه أذان فعلي أو كمصدر مواقيت رسمي.").setPositiveButton("حسناً", null).show();
+        });
+        root.addView(schedule);
+
+        addSpace(root, 16);
+        TextView footer = text("الإصدار الأولي 0.1.0 • سيتم استكمال مصدر المواقيت الرسمي واختبار تشغيل الخلفية قبل الاعتماد عليه.", 12, 0xFF78857E);
+        root.addView(footer);
+        setContentView(scroll);
+        refreshLabels();
+    }
+
+    private void pickFile(int code) {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.setType("audio/*");
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        startActivityForResult(intent, code);
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
+        Uri uri = data.getData();
+        try { getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch(Exception ignored) {}
+        if (requestCode == PICK_QURAN) {
+            quranUri = uri; prefs.edit().putString("quran_uri", uri.toString()).apply();
+        } else if (requestCode == PICK_ADHAN) {
+            adhanUri = uri; prefs.edit().putString("adhan_uri", uri.toString()).apply();
+        }
+        refreshLabels();
+    }
+
+    private void refreshLabels() {
+        if (quranName != null) quranName.setText(fileLabel(quranUri, "لم يتم اختيار صوت القرآن"));
+        if (adhanName != null) adhanName.setText(fileLabel(adhanUri, "لم يتم اختيار صوت الأذان"));
+    }
+
+    private String fileLabel(Uri uri, String fallback) {
+        if (uri == null) return fallback;
+        String name = null;
+        try (android.database.Cursor c = getContentResolver().query(uri, null, null, null, null)) {
+            if (c != null && c.moveToFirst()) {
+                int ix = c.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                if (ix >= 0) name = c.getString(ix);
+            }
+        } catch(Exception ignored) {}
+        return name == null ? "تم اختيار ملف صوتي" : name;
+    }
+
+    private void saveSettings() {
+        SharedPreferences.Editor e = prefs.edit();
+        for (int i=0;i<5;i++) {
+            String value = times[i].getText().toString().trim();
+            if (!value.isEmpty() && !value.matches("([01]?\\d|2[0-3]):[0-5]\\d")) {
+                times[i].setError("اكتب الوقت بصيغة  HH:MM");
+                return;
+            }
+            e.putString(keys[i], value);
+        }
+        e.putInt("quran_before_minutes", 10);
+        e.apply();
+        status.setText("تم حفظ الإعدادات على هذا الهاتف.");
+        Toast.makeText(this, "تم الحفظ", Toast.LENGTH_SHORT).show();
+    }
+
+    private TextView text(String s, int size, int color) {
+        TextView t = new TextView(this); t.setText(s); t.setTextSize(size); t.setTextColor(color);
+        t.setPadding(0, dp(5), 0, dp(5)); return t;
+    }
+    private void cardTitle(LinearLayout root, String s) {
+        TextView t = text(s, 19, 0xFF155C46); t.setTypeface(null, 1); root.addView(t);
+    }
+    private Button button(String s) {
+        Button b = new Button(this); b.setText(s); b.setAllCaps(false);
+        b.setTextColor(0xFFFFFFFF); b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF18765B));
+        return b;
+    }
+    private void addSpace(LinearLayout l, int h) { View v = new View(this); l.addView(v, new LinearLayout.LayoutParams(1, dp(h))); }
+    private int dp(int v) { return (int)(v * getResources().getDisplayMetrics().density + 0.5f); }
+}
