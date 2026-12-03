@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "نور المؤمن",
+    "slug": "noor-al-mumin",
+    "version": "0.3.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "plugins": [
+      "expo-document-picker",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "يستخدم نور المؤمن موقعك لتحديد المدينة والإحداثيات اللازمة لمواقيت الصلاة بدقة.",
+          "isAndroidBackgroundLocationEnabled": false,
+          "isIosBackgroundLocationEnabled": false
+        }
+      ]
+    ],
+    "android": {
+      "package": "com.nooralmumin.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/noor-logo.png",
+        "backgroundColor": "#061B13"
+      },
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ]
+    },
+    "ios": {
+      "bundleIdentifier": "com.nooral.mumin",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "يستخدم نور المؤمن موقعك لتحديد المدينة والإحداثيات اللازمة لمواقيت الصلاة."
+      }
+    }
+  }
+}
