@@ -99,7 +99,7 @@ public class MainActivity extends Activity {
 
         addSpace(root, 14);
         cardTitle(root, "التشغيل التلقائي");
-        TextView qBefore = text("تنبيهات الصلاة المجدولة تعمل كإشعارات. تشغيل القرآن ثم الأذان تلقائياً في الخلفية لم يُفعّل بعد.", 15, 0xFF25352E);
+        TextView qBefore = text("قبل الصلاة بعشر دقائق يبدأ تشغيل ملف القرآن المختار، ثم ينتقل إلى ملف الأذان بعد انتهاء التلاوة. يلزم اختيار الملفات والسماح بالتنبيهات.", 15, 0xFF25352E);
         root.addView(qBefore);
         status = text("لم يتم حفظ جدول الصلاة بعد.", 13, 0xFF52635B);
         root.addView(status);
@@ -109,7 +109,7 @@ public class MainActivity extends Activity {
         root.addView(save);
         Button schedule = button("تفعيل جدول التنبيهات");
         schedule.setOnClickListener(v -> {
-            saveSettings();
+            if (!saveSettings()) return;
             Map<String,String> scheduleTimes = new HashMap<>();
             for (int i=0;i<keys.length;i++) scheduleTimes.put(keys[i], times[i].getText().toString().trim());
             PrayerAlarmScheduler.scheduleAll(this, scheduleTimes);
@@ -247,13 +247,13 @@ public class MainActivity extends Activity {
         return name == null ? "تم اختيار ملف صوتي" : name;
     }
 
-    private void saveSettings() {
+    private boolean saveSettings() {
         SharedPreferences.Editor e = prefs.edit();
         for (int i=0;i<6;i++) {
             String value = times[i].getText().toString().trim();
             if (!value.isEmpty() && !value.matches("([01]?\\d|2[0-3]):[0-5]\\d")) {
                 times[i].setError("اكتب الوقت بصيغة  HH:MM");
-                return;
+                return false;
             }
             e.putString(keys[i], value);
         }
@@ -261,6 +261,7 @@ public class MainActivity extends Activity {
         e.apply();
         status.setText("تم حفظ الإعدادات على هذا الهاتف.");
         Toast.makeText(this, "تم الحفظ", Toast.LENGTH_SHORT).show();
+        return true;
     }
 
     private TextView text(String s, int size, int color) {
