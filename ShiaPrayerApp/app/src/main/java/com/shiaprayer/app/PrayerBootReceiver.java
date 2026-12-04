@@ -21,5 +21,6 @@ public class PrayerBootReceiver extends BroadcastReceiver {
             for(String key:keys) times.put(key,p.getString(key,""));
         }
         PrayerAlarmScheduler.scheduleAll(context,times);
+        PrayerAlarmScheduler.scheduleSalawat(context,p.getInt("salawat_interval",0));
     }
 }
