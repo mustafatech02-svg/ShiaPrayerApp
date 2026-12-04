@@ -63,6 +63,7 @@ public class MainActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
+        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         root.setPadding(dp(20), dp(24), dp(20), dp(28));
         root.setBackgroundColor(0xFFF5F7F5);
         scroll.addView(root);
