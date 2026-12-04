@@ -7,7 +7,7 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.os.Build;
-import androidx.core.app.NotificationCompat;
+import android.app.Notification;
 
 public class PrayerAlarmReceiver extends BroadcastReceiver {
     public static final String CHANNEL = "noor_prayer_alerts";
@@ -18,10 +18,11 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
         if (message == null) message = "اللهم صل على محمد وآل محمد";
         NotificationManager nm=(NotificationManager)context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT>=26) nm.createNotificationChannel(new NotificationChannel(CHANNEL,"تنبيهات الصلاة",NotificationManager.IMPORTANCE_HIGH));
-        NotificationCompat.Builder b=new NotificationCompat.Builder(context,CHANNEL)
-                .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-                .setContentTitle(title).setContentText(message)
-                .setPriority(NotificationCompat.PRIORITY_HIGH).setAutoCancel(true);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26
+                ? new Notification.Builder(context, CHANNEL)
+                : new Notification.Builder(context);
+        b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                .setContentTitle(title).setContentText(message).setAutoCancel(true);
         nm.notify((int)(System.currentTimeMillis()%Integer.MAX_VALUE),b.build());
         // Schedule the next day's occurrence for this prayer.
         String key=intent.getStringExtra("key");
