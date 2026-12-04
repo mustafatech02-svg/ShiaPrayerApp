@@ -21,7 +21,9 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
             if(Build.VERSION.SDK_INT>=26) context.startForegroundService(audio); else context.startService(audio);
             return;
         }
-        String title = intent.getStringExtra("title");
+        boolean salawat=intent.getBooleanExtra("salawat",false);
+        if(salawat && context.getSharedPreferences("settings",Context.MODE_PRIVATE).getBoolean("audio_active",false)) return;
+        String title = salawat ? "تذكير نور المؤمن" : intent.getStringExtra("title");
         if (title == null) title = "حان وقت الصلاة";
         String message = intent.getStringExtra("message");
         if (message == null) message = "اللهم صل على محمد وآل محمد";
