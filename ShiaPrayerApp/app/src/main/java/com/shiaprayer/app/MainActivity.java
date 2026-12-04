@@ -21,6 +21,7 @@ public class MainActivity extends Activity {
     private EditText[] times = new EditText[6];
     private TextView quranName, adhanName, status;
     private EditText quranBeforeInput;
+    private android.widget.Spinner salawatInterval;
     private android.content.SharedPreferences prefs;
     private Uri quranUri, adhanUri;
     private MediaPlayer player;
@@ -134,6 +135,20 @@ public class MainActivity extends Activity {
         });
         root.addView(resetButton);
 
+        addSpace(root, 16);
+        cardTitle(root, "التذكير بالصلاة على محمد وآل محمد");
+        TextView salawatInfo = text("اختر الفاصل الزمني للتذكير، أو أوقفه.", 14, 0xFF25352E);
+        root.addView(salawatInfo);
+        salawatInterval = new android.widget.Spinner(this);
+        String[] intervalLabels={"متوقف","كل دقيقة","كل 5 دقائق","كل 10 دقائق","كل 15 دقيقة","كل 30 دقيقة","كل 60 دقيقة"};
+        android.widget.ArrayAdapter<String> adapter=new android.widget.ArrayAdapter<>(this,android.R.layout.simple_spinner_item,intervalLabels);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        salawatInterval.setAdapter(adapter);
+        int savedInterval=prefs.getInt("salawat_interval",0);
+        int[] choices={0,1,5,10,15,30,60};
+        for(int i=0;i<choices.length;i++) if(choices[i]==savedInterval) salawatInterval.setSelection(i);
+        root.addView(salawatInterval);
+
         addSpace(root, 14);
         cardTitle(root, "التشغيل التلقائي");
         TextView beforeLabel = text("كم دقيقة قبل الصلاة يبدأ القرآن؟", 14, 0xFF25352E);
@@ -158,6 +173,8 @@ public class MainActivity extends Activity {
             Map<String,String> scheduleTimes = new HashMap<>();
             for (int i=0;i<keys.length;i++) scheduleTimes.put(keys[i], times[i].getText().toString().trim());
             PrayerAlarmScheduler.scheduleAll(this, scheduleTimes);
+            int[] choices={0,1,5,10,15,30,60};
+            PrayerAlarmScheduler.scheduleSalawat(this,choices[salawatInterval.getSelectedItemPosition()]);
             status.setText("تم حفظ الأوقات وجدولة تنبيهات الصلاة. تأكد من السماح بالإشعارات والتنبيهات في إعدادات الجهاز.");
             Toast.makeText(this, "تمت جدولة تنبيهات الصلاة", Toast.LENGTH_LONG).show();
         });
@@ -310,6 +327,8 @@ public class MainActivity extends Activity {
         catch(Exception ex) { if(quranBeforeInput!=null) quranBeforeInput.setError("اكتب رقماً صحيحاً"); return false; }
         if(before<0 || before>180) { quranBeforeInput.setError("اختر مدة من 0 إلى 180 دقيقة"); return false; }
         e.putInt("quran_before_minutes", before);
+        int[] choices={0,1,5,10,15,30,60};
+        if(salawatInterval!=null) e.putInt("salawat_interval",choices[salawatInterval.getSelectedItemPosition()]);
         e.apply();
         status.setText("تم حفظ الإعدادات على هذا الهاتف.");
         Toast.makeText(this, "تم الحفظ", Toast.LENGTH_SHORT).show();
