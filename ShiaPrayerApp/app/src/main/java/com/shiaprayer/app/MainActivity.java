@@ -52,11 +52,14 @@ public class MainActivity extends Activity {
         addSpace(root, 18);
 
         cardTitle(root, "مواقيت الصلاة");
-        TextView note = text("أدخل أوقات الصلاة يدوياً حالياً. جلب المواقيت المعتمدة تلقائياً لم يُفعّل بعد؛ لا تعتمد على هذه النسخة كجدول رسمي.", 14, 0xFF805A1B);
+        TextView note = text("يمكنك إدخال الأوقات يدوياً أو حسابها فلكياً من موقعك. الحساب تقريبي ويجب مطابقته مع جدول مكتب السيد السيستاني المحلي.", 14, 0xFF805A1B);
         root.addView(note);
         addSpace(root, 8);
+        Button auto = button("حساب المواقيت تلقائياً من موقعي");
+        auto.setOnClickListener(v -> calculateFromLocation());
+        root.addView(auto);
 
-        for (int i=0;i<5;i++) {
+        for (int i=0;i<6;i++) {
             LinearLayout row = new LinearLayout(this);
             row.setGravity(Gravity.CENTER_VERTICAL);
             TextView label = text(prayers[i], 16, 0xFF25352E);
@@ -96,7 +99,7 @@ public class MainActivity extends Activity {
 
         addSpace(root, 14);
         cardTitle(root, "التشغيل التلقائي");
-        TextView qBefore = text("إعداد مقترح: تشغيل القرآن قبل الأذان بـ 10 دقائق. التشغيل التلقائي والتنبيهات بالخلفية غير مفعّلة في هذه النسخة.", 15, 0xFF25352E);
+        TextView qBefore = text("تنبيهات الصلاة المجدولة تعمل كإشعارات. تشغيل القرآن ثم الأذان تلقائياً في الخلفية لم يُفعّل بعد.", 15, 0xFF25352E);
         root.addView(qBefore);
         status = text("لم يتم حفظ جدول الصلاة بعد.", 13, 0xFF52635B);
         root.addView(status);
@@ -107,8 +110,11 @@ public class MainActivity extends Activity {
         Button schedule = button("تفعيل جدول التنبيهات");
         schedule.setOnClickListener(v -> {
             saveSettings();
-            status.setText("تم حفظ الأوقات. جدولة التنبيهات الكاملة ستُفعّل في إصدار التشغيل التالي.");
-            new AlertDialog.Builder(this).setTitle("تنبيه").setMessage("هذه حزمة بداية قابلة للبناء والتجربة. لا تعتمد عليها حالياً كمنبّه أذان فعلي أو كمصدر مواقيت رسمي.").setPositiveButton("حسناً", null).show();
+            Map<String,String> scheduleTimes = new HashMap<>();
+            for (int i=0;i<keys.length;i++) scheduleTimes.put(keys[i], times[i].getText().toString().trim());
+            PrayerAlarmScheduler.scheduleAll(this, scheduleTimes);
+            status.setText("تم حفظ الأوقات وجدولة تنبيهات الصلاة. تأكد من السماح بالإشعارات والتنبيهات في إعدادات الجهاز.");
+            Toast.makeText(this, "تمت جدولة تنبيهات الصلاة", Toast.LENGTH_LONG).show();
         });
         root.addView(schedule);
 
