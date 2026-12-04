@@ -43,6 +43,20 @@ public class MainActivity extends Activity {
         requestNotificationPermission();
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        if(prefs!=null && android.os.Build.VERSION.SDK_INT>=31 && prefs.getBoolean("exact_alarm_setup_pending",false)) {
+            android.app.AlarmManager am=(android.app.AlarmManager)getSystemService(ALARM_SERVICE);
+            if(am.canScheduleExactAlarms()) {
+                Map<String,String> saved=new HashMap<>();
+                for(String key:new String[]{"fajr","dhuhr","asr","maghrib","isha"}) saved.put(key,prefs.getString(key,""));
+                PrayerAlarmScheduler.scheduleAll(this,saved);
+                PrayerAlarmScheduler.scheduleSalawat(this,prefs.getInt("salawat_interval",0));
+                prefs.edit().putBoolean("exact_alarm_setup_pending",false).apply();
+            }
+        }
+    }
+
     private Uri uriOrNull(String s) { try { return s == null ? null : Uri.parse(s); } catch(Exception e){ return null; } }
 
     private void buildUi() {
@@ -189,7 +203,7 @@ public class MainActivity extends Activity {
                 if(!am.canScheduleExactAlarms()) {
                     new AlertDialog.Builder(this).setTitle("السماح بالتنبيهات الدقيقة")
                         .setMessage("حتى تصل تنبيهات الصلاة بوقتها، افتح إعدادات المنبّهات واسمح لتطبيق نور المؤمن. إذا تخطيت ذلك قد تتأخر بعض التنبيهات.")
-                        .setPositiveButton("فتح الإعدادات",(d,w)->startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getPackageName()))))
+                        .setPositiveButton("فتح الإعدادات",(d,w)->{ prefs.edit().putBoolean("exact_alarm_setup_pending",true).apply(); startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getPackageName()))); })
                         .setNegativeButton("لاحقاً",null).show();
                 }
             }
