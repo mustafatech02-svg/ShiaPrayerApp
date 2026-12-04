@@ -27,14 +27,15 @@ public final class PrayerTimesCalculator {
         double eq = 4*Math.toDegrees(y*Math.sin(2*rad(l0))-2*e*Math.sin(rad(m))
                 +4*e*y*Math.sin(rad(m))*Math.cos(2*rad(l0))-0.5*y*y*Math.sin(4*rad(l0))
                 -1.25*e*e*Math.sin(2*rad(m)));
-        double noon = 720 - 4*longitude - eq;
+        ZoneId zone = ZoneId.systemDefault();
+        int offsetMinutes = date.atTime(12,0).atZone(zone).getOffset().getTotalSeconds()/60;
+        double noon = 720 - 4*longitude - eq + offsetMinutes;
         double sunriseHour = hourAngle(latitude, decl, -0.833);
         double fajrHour = hourAngle(latitude, decl, -fajrAngle);
         double maghribHour = hourAngle(latitude, decl, -maghribAngle);
         double ishaHour = hourAngle(latitude, decl, -ishaAngle);
         double asrAltitude = Math.toDegrees(Math.atan(1.0/(1.0+Math.tan(Math.abs(rad(latitude-decl))))));
         double asrHour = hourAngle(latitude, decl, asrAltitude);
-        ZoneId zone = ZoneId.systemDefault();
         out.put("fajr", fmt(date, zone, noon-fajrHour*4));
         out.put("sunrise", fmt(date, zone, noon-sunriseHour*4));
         out.put("dhuhr", fmt(date, zone, noon+2));
