@@ -98,6 +98,9 @@ public class MainActivity extends Activity {
         Button playQ = button("تشغيل / إيقاف القرآن للتجربة");
         playQ.setOnClickListener(v -> toggleAudio(quranUri, "القرآن"));
         root.addView(playQ);
+        Button readQuran = button("فتح المصحف للقراءة");
+        readQuran.setOnClickListener(v -> startActivity(new Intent(this, QuranReaderActivity.class)));
+        root.addView(readQuran);
 
         addSpace(root, 14);
         cardTitle(root, "صوت الأذان");
