@@ -195,7 +195,6 @@ public class MainActivity extends Activity {
             Map<String,String> scheduleTimes = new HashMap<>();
             for (int i=0;i<keys.length;i++) scheduleTimes.put(keys[i], times[i].getText().toString().trim());
             PrayerAlarmScheduler.scheduleAll(this, scheduleTimes);
-            int[] choices={0,1,5,10,15,30,60};
             PrayerAlarmScheduler.scheduleSalawat(this,choices[salawatInterval.getSelectedItemPosition()]);
             status.setText("تم حفظ الأوقات وجدولة تنبيهات الصلاة. تأكد من السماح بالإشعارات والتنبيهات في إعدادات الجهاز.");
             Toast.makeText(this, "تمت جدولة تنبيهات الصلاة", Toast.LENGTH_LONG).show();
