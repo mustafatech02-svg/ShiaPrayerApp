@@ -23,6 +23,9 @@ public class MainActivity extends Activity {
     private android.content.SharedPreferences prefs;
     private Uri quranUri, adhanUri;
     private MediaPlayer player;
+    private TextView clockView;
+    private final android.os.Handler clockHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable clockTick = new Runnable() { @Override public void run() { if(clockView!=null) clockView.setText(new java.text.SimpleDateFormat("hh:mm:ss a", new java.util.Locale("ar")).format(new java.util.Date())); clockHandler.postDelayed(this,1000); } };
 
     @Override public void onCreate(Bundle b) {
         super.onCreate(b);
@@ -49,6 +52,12 @@ public class MainActivity extends Activity {
         TextView sub = text("رفيقك اليومي للصلاة والقرآن والذكر", 15, 0xFF52635B);
         sub.setGravity(Gravity.CENTER);
         root.addView(sub);
+        clockView = text("", 25, 0xFF155C46);
+        clockView.setGravity(Gravity.CENTER);
+        root.addView(clockView);
+        TextView dates = text("التاريخ الميلادي: " + java.time.LocalDate.now() + "\nالتاريخ الهجري: " + java.time.chrono.HijrahDate.now(), 14, 0xFF52635B);
+        dates.setGravity(Gravity.CENTER);
+        root.addView(dates);
         addSpace(root, 18);
 
         cardTitle(root, "مواقيت الصلاة");
@@ -123,6 +132,7 @@ public class MainActivity extends Activity {
         root.addView(footer);
         setContentView(scroll);
         refreshLabels();
+        clockHandler.post(clockTick);
     }
 
 
@@ -150,6 +160,7 @@ public class MainActivity extends Activity {
                 Toast.makeText(this,"لم يصل موقع GPS بعد. فعّل الموقع وحاول مرة أخرى خارج المبنى.",Toast.LENGTH_LONG).show();
                 return;
             }
+            prefs.edit().putFloat("latitude",(float)best.getLatitude()).putFloat("longitude",(float)best.getLongitude()).apply();
             Map<String,String> result=PrayerTimesCalculator.calculate(java.time.LocalDate.now(),
                     best.getLatitude(),best.getLongitude(),16.0,4.0,14.0);
             for(int i=0;i<keys.length;i++) times[i].setText(result.get(keys[i]));
@@ -207,6 +218,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         stopAudio();
+        clockHandler.removeCallbacks(clockTick);
         super.onDestroy();
     }
 
