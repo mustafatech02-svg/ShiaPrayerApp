@@ -36,6 +36,6 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
         // Schedule the next day's occurrence for this prayer.
         String key=intent.getStringExtra("key");
         String time=intent.getStringExtra("time");
-        if(key!=null && time!=null) PrayerAlarmScheduler.scheduleOne(context,key,title,message,time,true);
+        if(key!=null && time!=null) PrayerAlarmScheduler.scheduleNextDay(context,key,title,message,time);
     }
 }
