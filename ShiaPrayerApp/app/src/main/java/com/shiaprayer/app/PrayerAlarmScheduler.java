@@ -20,7 +20,19 @@ public final class PrayerAlarmScheduler {
             }
         }
     }
-    static void scheduleNextDay(Context c,String key,String title,String message,String time) { scheduleOne(c,key,title,message,time,true); schedulePreAudio(c,key,title,time); }
+    static void scheduleNextDay(Context c,String key,String title,String message,String time) {
+        String nextTime=time;
+        try {
+            android.content.SharedPreferences p=c.getSharedPreferences("settings",Context.MODE_PRIVATE);
+            if(p.contains("latitude") && p.contains("longitude")) {
+                Map<String,String> next=PrayerTimesCalculator.calculate(LocalDate.now().plusDays(1),
+                    p.getFloat("latitude",0),p.getFloat("longitude",0),16.0,4.0,14.0);
+                if(next.get(key)!=null) nextTime=next.get(key);
+            }
+        } catch(Exception ignored) {}
+        scheduleOne(c,key,title,message,nextTime,true);
+        schedulePreAudio(c,key,title,nextTime);
+    }
     static void scheduleOne(Context c,String key,String title,String message,String time,boolean tomorrow) {
         try {
             LocalDate d=LocalDate.now().plusDays(tomorrow?1:0);
