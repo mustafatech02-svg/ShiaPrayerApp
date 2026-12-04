@@ -20,6 +20,7 @@ public final class PrayerAlarmScheduler {
             }
         }
     }
+    static void scheduleNextDay(Context c,String key,String title,String message,String time) { scheduleOne(c,key,title,message,time,true); schedulePreAudio(c,key,title,time); }
     static void scheduleOne(Context c,String key,String title,String message,String time,boolean tomorrow) {
         try {
             LocalDate d=LocalDate.now().plusDays(tomorrow?1:0);
