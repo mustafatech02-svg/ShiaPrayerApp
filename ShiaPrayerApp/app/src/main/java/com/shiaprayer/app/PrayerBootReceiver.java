@@ -14,7 +14,12 @@ public class PrayerBootReceiver extends BroadcastReceiver {
         SharedPreferences p=context.getSharedPreferences("settings",Context.MODE_PRIVATE);
         String[] keys={"fajr","dhuhr","asr","maghrib","isha"};
         Map<String,String> times=new HashMap<>();
-        for(String key:keys) times.put(key,p.getString(key,""));
+        if(p.contains("latitude") && p.contains("longitude")) {
+            times.putAll(PrayerTimesCalculator.calculate(java.time.LocalDate.now(),
+                p.getFloat("latitude",0),p.getFloat("longitude",0),16.0,4.0,14.0));
+        } else {
+            for(String key:keys) times.put(key,p.getString(key,""));
+        }
         PrayerAlarmScheduler.scheduleAll(context,times);
     }
 }
