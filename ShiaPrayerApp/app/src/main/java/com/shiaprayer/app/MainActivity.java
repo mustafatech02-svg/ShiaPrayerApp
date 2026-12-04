@@ -108,7 +108,50 @@ public class MainActivity extends Activity {
         refreshLabels();
     }
 
-    private void toggleAudio(Uri uri, String label) {\n        if (uri == null) { Toast.makeText(this, "اختر ملف " + label + " أولاً", Toast.LENGTH_SHORT).show(); return; }\n        if (player != null && player.isPlaying()) { stopAudio(); return; }\n        stopAudio();\n        try {\n            player = new MediaPlayer();\n            player.setDataSource(this, uri);\n            player.setOnPreparedListener(mp -> { mp.start(); Toast.makeText(this, "يعمل الآن: " + label, Toast.LENGTH_SHORT).show(); });\n            player.setOnCompletionListener(mp -> stopAudio());\n            player.setOnErrorListener((mp, what, extra) -> { stopAudio(); Toast.makeText(this, "تعذر تشغيل هذا الملف الصوتي", Toast.LENGTH_LONG).show(); return true; });\n            player.prepareAsync();\n        } catch (Exception e) { stopAudio(); Toast.makeText(this, "تعذر فتح الملف الصوتي", Toast.LENGTH_LONG).show(); }\n    }\n\n    private void stopAudio() {\n        if (player != null) { try { if (player.isPlaying()) player.stop(); } catch (Exception ignored) {} try { player.release(); } catch (Exception ignored) {} player = null; }\n    }\n\n    @Override protected void onDestroy() { stopAudio(); super.onDestroy(); }\n\n    private void pickFile(int code) {
+    private void toggleAudio(Uri uri, String label) {
+        if (uri == null) {
+            Toast.makeText(this, "اختر ملف " + label + " أولاً", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (player != null && player.isPlaying()) {
+            stopAudio();
+            return;
+        }
+        stopAudio();
+        try {
+            player = new MediaPlayer();
+            player.setDataSource(this, uri);
+            player.setOnPreparedListener(mp -> {
+                mp.start();
+                Toast.makeText(this, "يعمل الآن: " + label, Toast.LENGTH_SHORT).show();
+            });
+            player.setOnCompletionListener(mp -> stopAudio());
+            player.setOnErrorListener((mp, what, extra) -> {
+                stopAudio();
+                Toast.makeText(this, "تعذر تشغيل هذا الملف الصوتي", Toast.LENGTH_LONG).show();
+                return true;
+            });
+            player.prepareAsync();
+        } catch (Exception e) {
+            stopAudio();
+            Toast.makeText(this, "تعذر فتح الملف الصوتي", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void stopAudio() {
+        if (player != null) {
+            try { if (player.isPlaying()) player.stop(); } catch (Exception ignored) {}
+            try { player.release(); } catch (Exception ignored) {}
+            player = null;
+        }
+    }
+
+    @Override protected void onDestroy() {
+        stopAudio();
+        super.onDestroy();
+    }
+
+    private void pickFile(int code) {
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         intent.setType("audio/*");
         intent.addCategory(Intent.CATEGORY_OPENABLE);
