@@ -10,6 +10,7 @@ import android.net.Uri;
 import android.media.MediaPlayer;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
+import android.provider.Settings;
 import android.view.*;
 import android.widget.*;
 import java.util.*;
@@ -183,6 +184,15 @@ public class MainActivity extends Activity {
             PrayerAlarmScheduler.scheduleSalawat(this,choices[salawatInterval.getSelectedItemPosition()]);
             status.setText("تم حفظ الأوقات وجدولة تنبيهات الصلاة. تأكد من السماح بالإشعارات والتنبيهات في إعدادات الجهاز.");
             Toast.makeText(this, "تمت جدولة تنبيهات الصلاة", Toast.LENGTH_LONG).show();
+            if(android.os.Build.VERSION.SDK_INT>=31) {
+                android.app.AlarmManager am=(android.app.AlarmManager)getSystemService(ALARM_SERVICE);
+                if(!am.canScheduleExactAlarms()) {
+                    new AlertDialog.Builder(this).setTitle("السماح بالتنبيهات الدقيقة")
+                        .setMessage("حتى تصل تنبيهات الصلاة بوقتها، افتح إعدادات المنبّهات واسمح لتطبيق نور المؤمن. إذا تخطيت ذلك قد تتأخر بعض التنبيهات.")
+                        .setPositiveButton("فتح الإعدادات",(d,w)->startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getPackageName()))))
+                        .setNegativeButton("لاحقاً",null).show();
+                }
+            }
         });
         root.addView(schedule);
 
