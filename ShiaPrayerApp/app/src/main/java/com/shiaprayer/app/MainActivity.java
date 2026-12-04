@@ -3,6 +3,7 @@ package com.shiaprayer.app;
 import android.app.*;
 import android.content.*;
 import android.net.Uri;
+import android.media.MediaPlayer;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
 import android.view.*;
@@ -17,6 +18,7 @@ public class MainActivity extends Activity {
     private TextView quranName, adhanName, status;
     private android.content.SharedPreferences prefs;
     private Uri quranUri, adhanUri;
+    private MediaPlayer player;
 
     @Override public void onCreate(Bundle b) {
         super.onCreate(b);
@@ -36,16 +38,16 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(0xFFF5F7F5);
         scroll.addView(root);
 
-        TextView title = text("صلاة | Shia Prayer", 26, 0xFF155C46);
+        TextView title = text("نور المؤمن", 30, 0xFF155C46);
         title.setGravity(Gravity.CENTER);
         root.addView(title);
-        TextView sub = text("تطبيق تجريبي لمواقيت الصلاة والقرآن والأذان", 14, 0xFF52635B);
+        TextView sub = text("رفيقك اليومي للصلاة والقرآن والذكر", 15, 0xFF52635B);
         sub.setGravity(Gravity.CENTER);
         root.addView(sub);
         addSpace(root, 18);
 
         cardTitle(root, "مواقيت الصلاة");
-        TextView note = text("أدخل أوقات مدينتك من الجدول الموثوق. هذه النسخة لا تجلب مواقيت مكتب السيد السيستاني تلقائياً بعد.", 14, 0xFF805A1B);
+        TextView note = text("أدخل أوقات الصلاة يدوياً حالياً. جلب المواقيت المعتمدة تلقائياً لم يُفعّل بعد؛ لا تعتمد على هذه النسخة كجدول رسمي.", 14, 0xFF805A1B);
         root.addView(note);
         addSpace(root, 8);
 
@@ -83,7 +85,7 @@ public class MainActivity extends Activity {
 
         addSpace(root, 14);
         cardTitle(root, "التشغيل التلقائي");
-        TextView qBefore = text("تشغيل القرآن قبل الأذان بـ 10 دقائق (المدة المعتمدة)", 15, 0xFF25352E);
+        TextView qBefore = text("إعداد مقترح: تشغيل القرآن قبل الأذان بـ 10 دقائق. التشغيل التلقائي والتنبيهات بالخلفية غير مفعّلة في هذه النسخة.", 15, 0xFF25352E);
         root.addView(qBefore);
         status = text("لم يتم حفظ جدول الصلاة بعد.", 13, 0xFF52635B);
         root.addView(status);
@@ -100,13 +102,13 @@ public class MainActivity extends Activity {
         root.addView(schedule);
 
         addSpace(root, 16);
-        TextView footer = text("الإصدار الأولي 0.1.0 • سيتم استكمال مصدر المواقيت الرسمي واختبار تشغيل الخلفية قبل الاعتماد عليه.", 12, 0xFF78857E);
+        TextView footer = text("نور المؤمن • إصدار تجريبي أولي\nتنبيه: هذه النسخة لا تحتوي بعد على مواقيت سيستاني تلقائية أو أذان مجدول بالخلفية.", 12, 0xFF78857E);
         root.addView(footer);
         setContentView(scroll);
         refreshLabels();
     }
 
-    private void pickFile(int code) {
+    private void toggleAudio(Uri uri, String label) {\n        if (uri == null) { Toast.makeText(this, "اختر ملف " + label + " أولاً", Toast.LENGTH_SHORT).show(); return; }\n        if (player != null && player.isPlaying()) { stopAudio(); return; }\n        stopAudio();\n        try {\n            player = new MediaPlayer();\n            player.setDataSource(this, uri);\n            player.setOnPreparedListener(mp -> { mp.start(); Toast.makeText(this, "يعمل الآن: " + label, Toast.LENGTH_SHORT).show(); });\n            player.setOnCompletionListener(mp -> stopAudio());\n            player.setOnErrorListener((mp, what, extra) -> { stopAudio(); Toast.makeText(this, "تعذر تشغيل هذا الملف الصوتي", Toast.LENGTH_LONG).show(); return true; });\n            player.prepareAsync();\n        } catch (Exception e) { stopAudio(); Toast.makeText(this, "تعذر فتح الملف الصوتي", Toast.LENGTH_LONG).show(); }\n    }\n\n    private void stopAudio() {\n        if (player != null) { try { if (player.isPlaying()) player.stop(); } catch (Exception ignored) {} try { player.release(); } catch (Exception ignored) {} player = null; }\n    }\n\n    @Override protected void onDestroy() { stopAudio(); super.onDestroy(); }\n\n    private void pickFile(int code) {
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         intent.setType("audio/*");
         intent.addCategory(Intent.CATEGORY_OPENABLE);
