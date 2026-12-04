@@ -22,7 +22,14 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
             return;
         }
         boolean salawat=intent.getBooleanExtra("salawat",false);
-        if(salawat && context.getSharedPreferences("settings",Context.MODE_PRIVATE).getBoolean("audio_active",false)) return;
+        if(salawat) {
+            android.content.SharedPreferences p=context.getSharedPreferences("settings",Context.MODE_PRIVATE);
+            if(p.getBoolean("audio_active",false)) return;
+            if(p.getBoolean("quiet_hours",false)) {
+                int hour=java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
+                if(hour>=22 || hour<6) return;
+            }
+        }
         String title = salawat ? "تذكير نور المؤمن" : intent.getStringExtra("title");
         if (title == null) title = "حان وقت الصلاة";
         String message = intent.getStringExtra("message");
