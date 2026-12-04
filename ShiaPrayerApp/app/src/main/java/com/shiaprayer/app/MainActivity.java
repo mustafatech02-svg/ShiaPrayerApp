@@ -23,6 +23,8 @@ public class MainActivity extends Activity {
     private android.content.SharedPreferences prefs;
     private Uri quranUri, adhanUri;
     private MediaPlayer player;
+    private int tasbihCount;
+    private TextView tasbihLabel;
     private TextView clockView;
     private final android.os.Handler clockHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private final Runnable clockTick = new Runnable() { @Override public void run() { if(clockView!=null) clockView.setText(new java.text.SimpleDateFormat("hh:mm:ss a", new java.util.Locale("ar")).format(new java.util.Date())); clockHandler.postDelayed(this,1000); } };
@@ -32,6 +34,7 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences("settings", MODE_PRIVATE);
         quranUri = uriOrNull(prefs.getString("quran_uri", null));
         adhanUri = uriOrNull(prefs.getString("adhan_uri", null));
+        tasbihCount = prefs.getInt("tasbih_count", 0);
         buildUi();
         requestNotificationPermission();
     }
@@ -105,6 +108,27 @@ public class MainActivity extends Activity {
         Button playA = button("تشغيل / إيقاف الأذان للتجربة");
         playA.setOnClickListener(v -> toggleAudio(adhanUri, "الأذان"));
         root.addView(playA);
+
+        addSpace(root, 16);
+        cardTitle(root, "الأذكار والتعقيبات");
+        TextView adhkar = text("تسبيح الزهراء عليها السلام:\\nالله أكبر 34 مرة • الحمد لله 33 مرة • سبحان الله 33 مرة\\n\\nومن الذكر: اللهم صل على محمد وآل محمد.", 15, 0xFF25352E);
+        root.addView(adhkar);
+        tasbihLabel = text("عداد التسبيح: " + tasbihCount, 18, 0xFF155C46);
+        root.addView(tasbihLabel);
+        Button countButton = button("تسجيل تسبيحة");
+        countButton.setOnClickListener(v -> {
+            tasbihCount = (tasbihCount + 1) % 100;
+            prefs.edit().putInt("tasbih_count",tasbihCount).apply();
+            tasbihLabel.setText("عداد التسبيح: " + tasbihCount);
+        });
+        root.addView(countButton);
+        Button resetButton = button("تصفير العداد");
+        resetButton.setOnClickListener(v -> {
+            tasbihCount=0;
+            prefs.edit().putInt("tasbih_count",0).apply();
+            tasbihLabel.setText("عداد التسبيح: 0");
+        });
+        root.addView(resetButton);
 
         addSpace(root, 14);
         cardTitle(root, "التشغيل التلقائي");
