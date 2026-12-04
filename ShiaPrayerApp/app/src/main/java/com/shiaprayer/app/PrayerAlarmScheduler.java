@@ -62,6 +62,16 @@ public final class PrayerAlarmScheduler {
             else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,when,pi);
         } else am.setExact(AlarmManager.RTC_WAKEUP,when,pi);
     }
+    public static void scheduleSalawat(Context c,int minutes) {
+        AlarmManager am=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
+        Intent i=new Intent(c,PrayerAlarmReceiver.class).putExtra("salawat",true);
+        PendingIntent pi=PendingIntent.getBroadcast(c,8001,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+        am.cancel(pi);
+        if(minutes<=0) return;
+        long interval=minutes*60L*1000L;
+        am.setInexactRepeating(AlarmManager.ELAPSED_REALTIME_WAKEUP,android.os.SystemClock.elapsedRealtime()+interval,interval,pi);
+    }
+
     public static void cancelAll(Context c) {
         String[] keys={"fajr","dhuhr","asr","maghrib","isha"};
         AlarmManager am=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
