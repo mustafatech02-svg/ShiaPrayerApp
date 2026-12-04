@@ -143,8 +143,11 @@ public class MainActivity extends Activity {
             prefs.edit().putFloat("latitude",(float)best.getLatitude()).putFloat("longitude",(float)best.getLongitude()).apply();
             Map<String,String> result=PrayerTimesCalculator.calculate(java.time.LocalDate.now(),
                     best.getLatitude(),best.getLongitude(),16.0,4.0,14.0);
-            for(int i=0;i<keys.length;i++) times[i].setText(result.get(keys[i]));
-            status.setText("حُسبت المواقيت فلكياً لموقعك. هذه طريقة جعفرية تقريبية وليست جدول مكتب السيد السيستاني الرسمي؛ طابقها مع التقويم المحلي.");
+            android.content.SharedPreferences.Editor saved=prefs.edit();
+            for(int i=0;i<keys.length;i++) saved.putString(keys[i],result.get(keys[i]));
+            saved.apply();
+            Toast.makeText(this,"حُسبت أوقات تقريبية. طابقها مع التقويم المحلي لمكتب السيد السيستاني.",Toast.LENGTH_LONG).show();
+            buildUi();
             Toast.makeText(this,"تم حساب المواقيت لموقعك",Toast.LENGTH_SHORT).show();
         } catch(SecurityException ex) {
             Toast.makeText(this,"لم يُسمح بالوصول إلى الموقع",Toast.LENGTH_LONG).show();
