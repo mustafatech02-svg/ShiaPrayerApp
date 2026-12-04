@@ -15,9 +15,8 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
         if (intent.getBooleanExtra("pre_audio", false)) {
             android.content.SharedPreferences prefs=context.getSharedPreferences("settings",Context.MODE_PRIVATE);
             String q=prefs.getString("quran_uri",null);
-            String a=prefs.getString("adhan_uri",null);
-            if(q==null && a==null) return;
-            Intent audio=new Intent(context,PrayerAudioService.class).putExtra("quran_uri",q).putExtra("adhan_uri",a);
+            if(q==null) return;
+            Intent audio=new Intent(context,PrayerAudioService.class).putExtra("quran_uri",q);
             if(Build.VERSION.SDK_INT>=26) context.startForegroundService(audio); else context.startService(audio);
             return;
         }
@@ -42,6 +41,14 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
         b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
                 .setContentTitle(title).setContentText(message).setAutoCancel(true);
         nm.notify((int)(System.currentTimeMillis()%Integer.MAX_VALUE),b.build());
+        // Start the selected adhan at the actual prayer time, separately from the pre-prayer Quran.
+        if (!salawat) {
+            String adhan=context.getSharedPreferences("settings",Context.MODE_PRIVATE).getString("adhan_uri",null);
+            if (adhan!=null) {
+                Intent audio=new Intent(context,PrayerAudioService.class).putExtra("adhan_uri",adhan);
+                if (Build.VERSION.SDK_INT>=26) context.startForegroundService(audio); else context.startService(audio);
+            }
+        }
         // Schedule the next day's occurrence for this prayer.
         String key=intent.getStringExtra("key");
         String time=intent.getStringExtra("time");
