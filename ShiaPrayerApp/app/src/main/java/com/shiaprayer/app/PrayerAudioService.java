@@ -25,6 +25,7 @@ public class PrayerAudioService extends Service {
           .setOngoing(true);
         startForeground(NOTIFICATION_ID,nb.build());
 
+        getSharedPreferences("settings",MODE_PRIVATE).edit().putBoolean("audio_active",true).apply();
         String q=intent==null?null:intent.getStringExtra("quran_uri");
         String a=intent==null?null:intent.getStringExtra("adhan_uri");
         adhanUri=a==null?null:Uri.parse(a);
@@ -68,6 +69,6 @@ public class PrayerAudioService extends Service {
     private void releasePlayer() {
         if(player!=null) { try{player.reset();}catch(Exception ignored){} try{player.release();}catch(Exception ignored){} player=null; }
     }
-    @Override public void onDestroy(){releasePlayer();super.onDestroy();}
+    @Override public void onDestroy(){releasePlayer();getSharedPreferences("settings",MODE_PRIVATE).edit().putBoolean("audio_active",false).apply();super.onDestroy();}
     @Override public IBinder onBind(Intent intent){return null;}
 }
