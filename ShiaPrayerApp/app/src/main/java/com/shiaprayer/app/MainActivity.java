@@ -77,7 +77,7 @@ public class MainActivity extends Activity {
         clockView = text("", 25, 0xFF155C46);
         clockView.setGravity(Gravity.CENTER);
         root.addView(clockView);
-        TextView dates = text("التاريخ الميلادي: " + java.time.LocalDate.now() + "\nالتاريخ الهجري: " + java.time.chrono.HijrahDate.now(), 14, 0xFF52635B);
+        TextView dates = text("التاريخ الميلادي: " + java.time.LocalDate.now() + "\nالتاريخ الهجري: " + java.time.chrono.HijrahDate.now().format(java.time.format.DateTimeFormatter.ofPattern("dd MMMM yyyy",new java.util.Locale("ar"))), 14, 0xFF52635B);
         dates.setGravity(Gravity.CENTER);
         root.addView(dates);
         addSpace(root, 18);
