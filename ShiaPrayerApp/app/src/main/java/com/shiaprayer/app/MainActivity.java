@@ -1,6 +1,10 @@
 package com.shiaprayer.app;
 
 import android.app.*;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.location.Location;
+import android.location.LocationManager;
 import android.content.*;
 import android.net.Uri;
 import android.media.MediaPlayer;
@@ -12,9 +16,9 @@ import java.util.*;
 
 public class MainActivity extends Activity {
     private static final int PICK_QURAN = 10, PICK_ADHAN = 11;
-    private final String[] prayers = {"الفجر", "الظهر", "العصر", "المغرب", "العشاء"};
-    private final String[] keys = {"fajr","dhuhr","asr","maghrib","isha"};
-    private EditText[] times = new EditText[5];
+    private final String[] prayers = {"الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"};
+    private final String[] keys = {"fajr","sunrise","dhuhr","asr","maghrib","isha"};
+    private EditText[] times = new EditText[6];
     private TextView quranName, adhanName, status;
     private android.content.SharedPreferences prefs;
     private Uri quranUri, adhanUri;
@@ -26,6 +30,7 @@ public class MainActivity extends Activity {
         quranUri = uriOrNull(prefs.getString("quran_uri", null));
         adhanUri = uriOrNull(prefs.getString("adhan_uri", null));
         buildUi();
+        requestNotificationPermission();
     }
 
     private Uri uriOrNull(String s) { try { return s == null ? null : Uri.parse(s); } catch(Exception e){ return null; } }
@@ -112,6 +117,48 @@ public class MainActivity extends Activity {
         root.addView(footer);
         setContentView(scroll);
         refreshLabels();
+    }
+
+
+    private void requestNotificationPermission() {
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 202);
+        }
+    }
+
+    private void calculateFromLocation() {
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
+                checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 201);
+            return;
+        }
+        try {
+            LocationManager lm=(LocationManager)getSystemService(LOCATION_SERVICE);
+            Location best=null;
+            for(String provider:lm.getProviders(true)) {
+                Location candidate=lm.getLastKnownLocation(provider);
+                if(candidate!=null && (best==null || candidate.getTime()>best.getTime())) best=candidate;
+            }
+            if(best==null) {
+                Toast.makeText(this,"لم يصل موقع GPS بعد. فعّل الموقع وحاول مرة أخرى خارج المبنى.",Toast.LENGTH_LONG).show();
+                return;
+            }
+            Map<String,String> result=PrayerTimesCalculator.calculate(java.time.LocalDate.now(),
+                    best.getLatitude(),best.getLongitude(),16.0,4.0,14.0);
+            for(int i=0;i<keys.length;i++) times[i].setText(result.get(keys[i]));
+            status.setText("حُسبت المواقيت فلكياً لموقعك. هذه طريقة جعفرية تقريبية وليست جدول مكتب السيد السيستاني الرسمي؛ طابقها مع التقويم المحلي.");
+            Toast.makeText(this,"تم حساب المواقيت لموقعك",Toast.LENGTH_SHORT).show();
+        } catch(SecurityException ex) {
+            Toast.makeText(this,"لم يُسمح بالوصول إلى الموقع",Toast.LENGTH_LONG).show();
+        } catch(Exception ex) {
+            Toast.makeText(this,"تعذر حساب المواقيت حالياً",Toast.LENGTH_LONG).show();
+        }
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if(requestCode==201 && grantResults.length>0 && grantResults[0]==PackageManager.PERMISSION_GRANTED) calculateFromLocation();
     }
 
     private void toggleAudio(Uri uri, String label) {
