@@ -16,7 +16,9 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
             android.content.SharedPreferences prefs=context.getSharedPreferences("settings",Context.MODE_PRIVATE);
             String q=prefs.getString("quran_uri",null);
             if(q==null) return;
+            String a=prefs.getString("adhan_uri",null);
             Intent audio=new Intent(context,PrayerAudioService.class).putExtra("quran_uri",q);
+            if(a!=null) audio.putExtra("adhan_uri",a);
             if(Build.VERSION.SDK_INT>=26) context.startForegroundService(audio); else context.startService(audio);
             return;
         }
