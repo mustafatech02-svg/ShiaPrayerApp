@@ -20,6 +20,7 @@ public class MainActivity extends Activity {
     private final String[] keys = {"fajr","sunrise","dhuhr","asr","maghrib","isha"};
     private EditText[] times = new EditText[6];
     private TextView quranName, adhanName, status;
+    private EditText quranBeforeInput;
     private android.content.SharedPreferences prefs;
     private Uri quranUri, adhanUri;
     private MediaPlayer player;
@@ -132,7 +133,15 @@ public class MainActivity extends Activity {
 
         addSpace(root, 14);
         cardTitle(root, "التشغيل التلقائي");
-        TextView qBefore = text("قبل الصلاة بعشر دقائق يبدأ تشغيل ملف القرآن المختار، ثم ينتقل إلى ملف الأذان بعد انتهاء التلاوة. يلزم اختيار الملفات والسماح بالتنبيهات.", 15, 0xFF25352E);
+        TextView beforeLabel = text("كم دقيقة قبل الصلاة يبدأ القرآن؟", 14, 0xFF25352E);
+        root.addView(beforeLabel);
+        quranBeforeInput = new EditText(this);
+        quranBeforeInput.setSingleLine(true);
+        quranBeforeInput.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        quranBeforeInput.setHint("10");
+        quranBeforeInput.setText(String.valueOf(prefs.getInt("quran_before_minutes",10)));
+        root.addView(quranBeforeInput);
+        TextView qBefore = text("يبدأ ملف القرآن المختار قبل الصلاة بالمدة المحددة، ثم ينتقل إلى ملف الأذان بعد انتهاء التلاوة. يلزم اختيار الملفات والسماح بالتنبيهات.", 15, 0xFF25352E);
         root.addView(qBefore);
         status = text("لم يتم حفظ جدول الصلاة بعد.", 13, 0xFF52635B);
         root.addView(status);
@@ -293,7 +302,11 @@ public class MainActivity extends Activity {
             }
             e.putString(keys[i], value);
         }
-        e.putInt("quran_before_minutes", 10);
+        int before = 10;
+        try { if(quranBeforeInput!=null && !quranBeforeInput.getText().toString().trim().isEmpty()) before=Integer.parseInt(quranBeforeInput.getText().toString().trim()); }
+        catch(Exception ex) { if(quranBeforeInput!=null) quranBeforeInput.setError("اكتب رقماً صحيحاً"); return false; }
+        if(before<0 || before>180) { quranBeforeInput.setError("اختر مدة من 0 إلى 180 دقيقة"); return false; }
+        e.putInt("quran_before_minutes", before);
         e.apply();
         status.setText("تم حفظ الإعدادات على هذا الهاتف.");
         Toast.makeText(this, "تم الحفظ", Toast.LENGTH_SHORT).show();
