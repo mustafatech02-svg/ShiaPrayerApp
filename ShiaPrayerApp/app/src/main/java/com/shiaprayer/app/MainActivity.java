@@ -164,7 +164,7 @@ public class MainActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if(requestCode==201 && grantResults.length>0 && grantResults[0]==PackageManager.PERMISSION_GRANTED) calculateFromLocation();
+        if(requestCode==201) { boolean ok=false; for(int g:grantResults) if(g==PackageManager.PERMISSION_GRANTED) ok=true; if(ok) calculateFromLocation(); }
     }
 
     private void toggleAudio(Uri uri, String label) {
@@ -249,7 +249,7 @@ public class MainActivity extends Activity {
 
     private void saveSettings() {
         SharedPreferences.Editor e = prefs.edit();
-        for (int i=0;i<5;i++) {
+        for (int i=0;i<6;i++) {
             String value = times[i].getText().toString().trim();
             if (!value.isEmpty() && !value.matches("([01]?\\d|2[0-3]):[0-5]\\d")) {
                 times[i].setError("اكتب الوقت بصيغة  HH:MM");
