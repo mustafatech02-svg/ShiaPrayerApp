@@ -22,6 +22,7 @@ public class MainActivity extends Activity {
     private TextView quranName, adhanName, status;
     private EditText quranBeforeInput;
     private android.widget.Spinner salawatInterval;
+    private CheckBox quietHoursCheck;
     private android.content.SharedPreferences prefs;
     private Uri quranUri, adhanUri;
     private MediaPlayer player;
@@ -148,6 +149,11 @@ public class MainActivity extends Activity {
         int[] choices={0,1,5,10,15,30,60};
         for(int i=0;i<choices.length;i++) if(choices[i]==savedInterval) salawatInterval.setSelection(i);
         root.addView(salawatInterval);
+        quietHoursCheck = new CheckBox(this);
+        quietHoursCheck.setText("إيقاف تذكيرات الصلاة أثناء الهدوء (10 مساءً إلى 6 صباحاً)");
+        quietHoursCheck.setTextColor(0xFF25352E);
+        quietHoursCheck.setChecked(prefs.getBoolean("quiet_hours",false));
+        root.addView(quietHoursCheck);
 
         addSpace(root, 14);
         cardTitle(root, "التشغيل التلقائي");
@@ -329,6 +335,7 @@ public class MainActivity extends Activity {
         e.putInt("quran_before_minutes", before);
         int[] choices={0,1,5,10,15,30,60};
         if(salawatInterval!=null) e.putInt("salawat_interval",choices[salawatInterval.getSelectedItemPosition()]);
+        if(quietHoursCheck!=null) e.putBoolean("quiet_hours",quietHoursCheck.isChecked());
         e.apply();
         status.setText("تم حفظ الإعدادات على هذا الهاتف.");
         Toast.makeText(this, "تم الحفظ", Toast.LENGTH_SHORT).show();
