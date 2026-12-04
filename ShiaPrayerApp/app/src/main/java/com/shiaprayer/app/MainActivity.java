@@ -50,6 +50,7 @@ public class MainActivity extends Activity {
             if(am.canScheduleExactAlarms()) {
                 Map<String,String> saved=new HashMap<>();
                 for(String key:new String[]{"fajr","dhuhr","asr","maghrib","isha"}) saved.put(key,prefs.getString(key,""));
+                PrayerAlarmScheduler.cancelAll(this);
                 PrayerAlarmScheduler.scheduleAll(this,saved);
                 PrayerAlarmScheduler.scheduleSalawat(this,prefs.getInt("salawat_interval",0));
                 prefs.edit().putBoolean("exact_alarm_setup_pending",false).apply();
@@ -115,7 +116,36 @@ public class MainActivity extends Activity {
     private void tasbihDialog(){LinearLayout box=new LinearLayout(this);box.setOrientation(1);TextView count=text("عداد التسبيح: "+tasbihCount,22,0xFF155B45);box.addView(count);Button plus=button("تسجيل تسبيحة");plus.setOnClickListener(v->{tasbihCount=(tasbihCount+1)%100;prefs.edit().putInt("tasbih_count",tasbihCount).apply();count.setText("عداد التسبيح: "+tasbihCount);});box.addView(plus);new AlertDialog.Builder(this).setTitle("تسبيح الزهراء عليها السلام").setMessage("الله أكبر 34 • الحمد لله 33 • سبحان الله 33").setView(box).setPositiveButton("إغلاق",null).setNeutralButton("تصفير",(d,w)->{tasbihCount=0;prefs.edit().putInt("tasbih_count",0).apply();}).show();}
     private void audioDialog(boolean adhan){Uri u=adhan?adhanUri:quranUri;String name=adhan?"الأذان":"القرآن";new AlertDialog.Builder(this).setTitle("صوت "+name).setMessage(u==null?"لم تختر ملفاً بعد":fileLabel(u,"ملف صوتي")).setPositiveButton("اختيار ملف",(d,w)->pickFile(adhan?PICK_ADHAN:PICK_QURAN)).setNeutralButton("تجربة",(d,w)->toggleAudio(u,name)).setNegativeButton("إغلاق",null).show();}
     private void reminderDialog(){LinearLayout box=new LinearLayout(this);box.setOrientation(1);salawatInterval=new Spinner(this);String[] labels={"متوقف","كل دقيقة","كل 5 دقائق","كل 10 دقائق","كل 15 دقيقة","كل 30 دقيقة","كل 60 دقيقة"};ArrayAdapter<String>a=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,labels);a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);salawatInterval.setAdapter(a);int[] vals={0,1,5,10,15,30,60};int old=prefs.getInt("salawat_interval",0);for(int i=0;i<vals.length;i++)if(vals[i]==old)salawatInterval.setSelection(i);box.addView(salawatInterval);quietHoursCheck=new CheckBox(this);quietHoursCheck.setText("ساعات هدوء 10 مساءً - 6 صباحاً");quietHoursCheck.setChecked(prefs.getBoolean("quiet_hours",false));box.addView(quietHoursCheck);new AlertDialog.Builder(this).setTitle("التذكير بالصلاة على محمد وآل محمد").setView(box).setPositiveButton("حفظ",(d,w)->{int[] v={0,1,5,10,15,30,60};int m=v[salawatInterval.getSelectedItemPosition()];prefs.edit().putInt("salawat_interval",m).putBoolean("quiet_hours",quietHoursCheck.isChecked()).apply();PrayerAlarmScheduler.scheduleSalawat(this,m);}).setNegativeButton("إلغاء",null).show();}
-    private void activateSchedule(){Map<String,String> map=new HashMap<>();for(String k:new String[]{"fajr","dhuhr","asr","maghrib","isha"})map.put(k,prefs.getString(k,""));if(map.values().stream().anyMatch(v->v==null||v.isEmpty())){Toast.makeText(this,"أدخل أوقات الصلوات أولاً",Toast.LENGTH_LONG).show();return;}int before=10;try{before=Integer.parseInt(quranBeforeInput.getText().toString());}catch(Exception e){}if(before<0||before>180){quranBeforeInput.setError("من 0 إلى 180 دقيقة");return;}prefs.edit().putInt("quran_before_minutes",before).apply();PrayerAlarmScheduler.scheduleAll(this,map);PrayerAlarmScheduler.scheduleSalawat(this,prefs.getInt("salawat_interval",0));status.setText("تم طلب جدولة التنبيهات. تأكد من أذونات الجهاز.");if(android.os.Build.VERSION.SDK_INT>=31){AlarmManager am=(AlarmManager)getSystemService(ALARM_SERVICE);if(!am.canScheduleExactAlarms())new AlertDialog.Builder(this).setMessage("اسمح بالتنبيهات الدقيقة من إعدادات الجهاز.").setPositiveButton("فتح",(d,w)->startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getPackageName())))).setNegativeButton("لاحقاً",null).show();}}
+    private void activateSchedule(){
+        Map<String,String> map=new HashMap<>();
+        for(String k:new String[]{"fajr","dhuhr","asr","maghrib","isha"}) map.put(k,prefs.getString(k,""));
+        if(map.values().stream().anyMatch(v->v==null||v.isEmpty())){
+            Toast.makeText(this,"أدخل أوقات الصلوات أولاً",Toast.LENGTH_LONG).show(); return;
+        }
+        int before=10;
+        try { before=Integer.parseInt(quranBeforeInput.getText().toString()); }
+        catch(Exception e) { quranBeforeInput.setError("اكتب رقماً صحيحاً"); return; }
+        if(before<0||before>180){quranBeforeInput.setError("من 0 إلى 180 دقيقة");return;}
+        prefs.edit().putInt("quran_before_minutes",before).apply();
+        if(android.os.Build.VERSION.SDK_INT>=31){
+            AlarmManager am=(AlarmManager)getSystemService(ALARM_SERVICE);
+            if(!am.canScheduleExactAlarms()){
+                prefs.edit().putBoolean("exact_alarm_setup_pending",true).apply();
+                new AlertDialog.Builder(this)
+                    .setMessage("حتى تعمل مواقيت الصلاة بدقة، اسمح للتطبيق بالتنبيهات الدقيقة من إعدادات الجهاز.")
+                    .setPositiveButton("فتح الإعدادات",(d,w)->startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getPackageName()))))
+                    .setNegativeButton("لاحقاً",null).show();
+                status.setText("بانتظار إذن التنبيهات الدقيقة.");
+                return;
+            }
+        }
+        PrayerAlarmScheduler.cancelAll(this);
+        PrayerAlarmScheduler.scheduleAll(this,map);
+        PrayerAlarmScheduler.scheduleSalawat(this,prefs.getInt("salawat_interval",0));
+        prefs.edit().putBoolean("exact_alarm_setup_pending",false).apply();
+        status.setText("تم تفعيل جدول الصلاة على هذا الجهاز.");
+        Toast.makeText(this,"تم تفعيل تنبيهات الصلاة",Toast.LENGTH_LONG).show();
+    }
     private void requestNotificationPermission() {
         if (android.os.Build.VERSION.SDK_INT >= 33 &&
                 checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
