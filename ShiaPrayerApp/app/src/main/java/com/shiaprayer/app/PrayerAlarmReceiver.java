@@ -12,6 +12,15 @@ import android.app.Notification;
 public class PrayerAlarmReceiver extends BroadcastReceiver {
     public static final String CHANNEL = "noor_prayer_alerts";
     @Override public void onReceive(Context context, Intent intent) {
+        if (intent.getBooleanExtra("pre_audio", false)) {
+            android.content.SharedPreferences prefs=context.getSharedPreferences("settings",Context.MODE_PRIVATE);
+            String q=prefs.getString("quran_uri",null);
+            String a=prefs.getString("adhan_uri",null);
+            if(q==null && a==null) return;
+            Intent audio=new Intent(context,PrayerAudioService.class).putExtra("quran_uri",q).putExtra("adhan_uri",a);
+            if(Build.VERSION.SDK_INT>=26) context.startForegroundService(audio); else context.startService(audio);
+            return;
+        }
         String title = intent.getStringExtra("title");
         if (title == null) title = "حان وقت الصلاة";
         String message = intent.getStringExtra("message");
