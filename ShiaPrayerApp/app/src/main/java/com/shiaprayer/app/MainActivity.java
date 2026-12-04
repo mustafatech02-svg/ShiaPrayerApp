@@ -74,6 +74,9 @@ public class MainActivity extends Activity {
         Button pickQ = button("اختيار / إضافة صوت القرآن");
         pickQ.setOnClickListener(v -> pickFile(PICK_QURAN));
         root.addView(pickQ);
+        Button playQ = button("تشغيل / إيقاف القرآن للتجربة");
+        playQ.setOnClickListener(v -> toggleAudio(quranUri, "القرآن"));
+        root.addView(playQ);
 
         addSpace(root, 14);
         cardTitle(root, "صوت الأذان");
@@ -82,6 +85,9 @@ public class MainActivity extends Activity {
         Button pickA = button("اختيار / إضافة صوت الأذان");
         pickA.setOnClickListener(v -> pickFile(PICK_ADHAN));
         root.addView(pickA);
+        Button playA = button("تشغيل / إيقاف الأذان للتجربة");
+        playA.setOnClickListener(v -> toggleAudio(adhanUri, "الأذان"));
+        root.addView(playA);
 
         addSpace(root, 14);
         cardTitle(root, "التشغيل التلقائي");
