@@ -8,12 +8,16 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.IBinder;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import java.util.Locale;
 
 public class PrayerAudioService extends Service {
     private static final int NOTIFICATION_ID=7301;
     public static final String ACTION_STOP = "com.shiaprayer.app.STOP_AUDIO";
     private static final int STAGE_SINGLE=0, STAGE_INTRO=1, STAGE_QURAN=2, STAGE_CLOSING=3, STAGE_ADHAN=4, STAGE_WAITING=5;
     private MediaPlayer player;
+    private TextToSpeech textToSpeech;
     private Uri adhanUri, quranUri, introUri, closingUri;
     private int stage=STAGE_SINGLE;
     private long prayerAtMillis=0L;
@@ -58,6 +62,7 @@ public class PrayerAudioService extends Service {
 
         getSharedPreferences("settings",MODE_PRIVATE).edit().putBoolean("audio_active",true).apply();
         String single=intent.getStringExtra("single_audio_uri");
+        String singleText=intent.getStringExtra("single_audio_text");
         String q=intent.getStringExtra("quran_uri");
         String a=intent.getStringExtra("adhan_uri");
         String intro=intent.getStringExtra("quran_intro_uri");
@@ -72,11 +77,36 @@ public class PrayerAudioService extends Service {
         quranStartSec=intent.getIntExtra("quran_start_sec",0);
         quranEndSec=intent.getIntExtra("quran_end_sec",0);
         if(single!=null) play(Uri.parse(single),STAGE_SINGLE);
+        else if(singleText!=null && !singleText.trim().isEmpty()) speakText(singleText);
         else if(quranUri!=null) {
             if(introUri!=null) play(introUri,STAGE_INTRO);
             else play(quranUri,STAGE_QURAN);
         } else play(adhanUri,STAGE_ADHAN);
         return START_NOT_STICKY;
+    }
+
+    private void speakText(String text) {
+        stage=STAGE_SINGLE;
+        textToSpeech=new TextToSpeech(this,status->{
+            if(status!=TextToSpeech.SUCCESS) { finishPlayback(); return; }
+            int language=textToSpeech.setLanguage(new Locale("ar"));
+            if(language==TextToSpeech.LANG_MISSING_DATA || language==TextToSpeech.LANG_NOT_SUPPORTED) {
+                finishPlayback();
+                return;
+            }
+            textToSpeech.setSpeechRate(0.92f);
+            textToSpeech.setAudioAttributes(new android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build());
+            textToSpeech.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                @Override public void onStart(String utteranceId) {}
+                @Override public void onDone(String utteranceId) { handler.post(()->finishPlayback()); }
+                @Override public void onError(String utteranceId) { handler.post(()->finishPlayback()); }
+            });
+            int result=textToSpeech.speak(text,TextToSpeech.QUEUE_FLUSH,null,"noor_salawat");
+            if(result==TextToSpeech.ERROR) finishPlayback();
+        });
     }
 
     private void createChannel() {
@@ -165,6 +195,7 @@ public class PrayerAudioService extends Service {
         handler.removeCallbacks(pendingAdhan);
         handler.removeCallbacks(segmentStop);
         releasePlayer();
+        if(textToSpeech!=null) { try{textToSpeech.stop();}catch(Exception ignored){} try{textToSpeech.shutdown();}catch(Exception ignored){} textToSpeech=null; }
         getSharedPreferences("settings",MODE_PRIVATE).edit().putBoolean("audio_active",false).putBoolean("quran_pipeline_active",false).apply();
         super.onDestroy();
     }
