@@ -26,5 +26,6 @@ public class PrayerBootReceiver extends BroadcastReceiver {
         }
         PrayerAlarmScheduler.scheduleAll(context,times);
         PrayerAlarmScheduler.scheduleSalawat(context,p.getInt("salawat_interval",0));
+        if(p.getBoolean("schedule_active",false) && p.getBoolean("show_prayer_notification",true)) PrayerScheduleNotification.update(context,times); else PrayerScheduleNotification.cancel(context);
     }
 }
