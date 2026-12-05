@@ -58,10 +58,10 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
         nm.notify((int)(System.currentTimeMillis()%Integer.MAX_VALUE),b.build());
         if (salawat) {
             String voice=prefs.getString("salawat_uri",null);
-            if(voice!=null) {
-                Intent audio=new Intent(context,PrayerAudioService.class).putExtra("single_audio_uri",voice);
-                if(Build.VERSION.SDK_INT>=26) context.startForegroundService(audio); else context.startService(audio);
-            }
+            Intent audio=new Intent(context,PrayerAudioService.class);
+            if(voice!=null) audio.putExtra("single_audio_uri",voice);
+            else audio.putExtra("single_audio_text","هل صليت على محمد وآل محمد اليوم؟");
+            if(Build.VERSION.SDK_INT>=26) context.startForegroundService(audio); else context.startService(audio);
         }
         if (!salawat) {
             String adhan=prefs.getString("adhan_uri",null);
