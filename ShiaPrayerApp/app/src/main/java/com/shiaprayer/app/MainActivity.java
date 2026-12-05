@@ -104,6 +104,12 @@ public class MainActivity extends Activity {
         quranBeforeInput=new EditText(this);quranBeforeInput.setSingleLine(true);quranBeforeInput.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);quranBeforeInput.setText(String.valueOf(prefs.getInt("quran_before_minutes",10)));auto.addView(quranBeforeInput);
         status=text("احفظ مواقيت الصلاة ثم فعّل التنبيهات.",12,0xFF78877E);auto.addView(status);
         Button enable=button("حفظ وتفعيل جدول الصلاة");enable.setOnClickListener(v->activateSchedule());auto.addView(enable);root.addView(auto);
+        addSpace(root,14);
+        LinearLayout culture=card();culture.setOrientation(1);
+        TextView ct=text("ثقافة ونور",19,0xFF155B45);ct.setTypeface(null,1);culture.addView(ct);
+        culture.addView(text("حِكم من تراث أمير المؤمنين، وخواطر وأدب مختار",12,0xFF78877E));
+        Button wisdom=button("من نور الحكمة والأدب");wisdom.setOnClickListener(v->startActivity(new Intent(this,NoorWisdomActivity.class)));culture.addView(wisdom);
+        root.addView(culture);
         addSpace(root,14);TextView footer=text("نور المؤمن • تقبّل الله طاعاتكم",12,0xFF87948B);footer.setGravity(Gravity.CENTER);root.addView(footer);
         setContentView(scroll);clockHandler.post(clockTick);
     }
