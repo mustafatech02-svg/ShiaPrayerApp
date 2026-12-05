@@ -284,7 +284,7 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this).setTitle("اختر مدينتك").setItems(names,(d,which)->{
             double lat=coords[which][0],lon=coords[which][1];
             prefs.edit().putFloat("latitude",(float)lat).putFloat("longitude",(float)lon).putBoolean("use_location_calc",true).apply();
-            Map<String,String> result=PrayerTimesCalculator.calculate(java.time.LocalDate.now(),lat,lon,16.0,4.0,14.0);
+            Map<String,String> result=PrayerTimesCalculator.calculate(java.time.LocalDate.now(),lat,lon,18.0,4.0,14.0);
             SharedPreferences.Editor e=prefs.edit();for(String key:new String[]{"fajr","dhuhr","asr","maghrib","isha"})e.putString(key,result.get(key));e.apply();
             if(prefs.getBoolean("schedule_active",false))refreshActiveSchedule();
             buildUi();
@@ -315,7 +315,7 @@ public class MainActivity extends Activity {
             }
             prefs.edit().putFloat("latitude",(float)best.getLatitude()).putFloat("longitude",(float)best.getLongitude()).putBoolean("use_location_calc",true).apply();
             Map<String,String> result=PrayerTimesCalculator.calculate(java.time.LocalDate.now(),
-                    best.getLatitude(),best.getLongitude(),16.0,4.0,14.0);
+                    best.getLatitude(),best.getLongitude(),18.0,4.0,14.0);
             android.content.SharedPreferences.Editor saved=prefs.edit();
             for(int i=0;i<keys.length;i++) saved.putString(keys[i],result.get(keys[i]));
             saved.apply();
