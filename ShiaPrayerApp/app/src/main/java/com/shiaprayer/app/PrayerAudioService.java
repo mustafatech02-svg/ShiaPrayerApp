@@ -12,16 +12,17 @@ import android.os.IBinder;
 public class PrayerAudioService extends Service {
     private static final int NOTIFICATION_ID=7301;
     public static final String ACTION_STOP = "com.shiaprayer.app.STOP_AUDIO";
+    private static final int STAGE_SINGLE=0, STAGE_INTRO=1, STAGE_QURAN=2, STAGE_CLOSING=3, STAGE_ADHAN=4;
     private MediaPlayer player;
-    private Uri adhanUri;
-    private boolean playingQuran=false;
+    private Uri adhanUri, quranUri, introUri, closingUri;
+    private int stage=STAGE_SINGLE;
     private long prayerAtMillis=0L;
     private String prayerKey;
     private int quranStartSec=0;
     private int quranEndSec=0;
-    private final Runnable segmentStop=()->continueToAdhan();
     private final Handler handler=new Handler(Looper.getMainLooper());
-    private final Runnable pendingAdhan=()->play(adhanUri,false);
+    private final Runnable pendingAdhan=()->play(adhanUri,STAGE_ADHAN);
+    private final Runnable segmentStop=()->continueToAdhan();
 
     @Override public int onStartCommand(Intent intent,int flags,int startId) {
         if(intent==null) { stopSelf(); return START_NOT_STICKY; }
@@ -33,7 +34,7 @@ public class PrayerAudioService extends Service {
         PendingIntent stopPending=PendingIntent.getBroadcast(this,7302,stopIntent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
         nb.setSmallIcon(android.R.drawable.ic_media_play)
           .setContentTitle("طريق المؤمن")
-          .setContentText("تشغيل تلاوة القرآن ثم الأذان")
+          .setContentText("الاستعاذة والتلاوة ثم الأذان")
           .addAction(android.R.drawable.ic_media_pause,"إيقاف الصوت",stopPending)
           .setOngoing(true);
         startForeground(NOTIFICATION_ID,nb.build());
@@ -42,14 +43,21 @@ public class PrayerAudioService extends Service {
         String single=intent.getStringExtra("single_audio_uri");
         String q=intent.getStringExtra("quran_uri");
         String a=intent.getStringExtra("adhan_uri");
+        String intro=intent.getStringExtra("quran_intro_uri");
+        String closing=intent.getStringExtra("quran_closing_uri");
         adhanUri=a==null?null:Uri.parse(a);
+        quranUri=q==null?null:Uri.parse(q);
+        introUri=intro==null?null:Uri.parse(intro);
+        closingUri=closing==null?null:Uri.parse(closing);
         prayerAtMillis=intent.getLongExtra("prayer_at_millis",0L);
         prayerKey=intent.getStringExtra("prayer_key");
         quranStartSec=intent.getIntExtra("quran_start_sec",0);
         quranEndSec=intent.getIntExtra("quran_end_sec",0);
-        Uri quranUri=q==null?null:Uri.parse(q);
-        if(single!=null) play(Uri.parse(single),false);
-        else if(quranUri!=null) play(quranUri,true); else play(adhanUri,false);
+        if(single!=null) play(Uri.parse(single),STAGE_SINGLE);
+        else if(quranUri!=null) {
+            if(introUri!=null) play(introUri,STAGE_INTRO);
+            else play(quranUri,STAGE_QURAN);
+        } else play(adhanUri,STAGE_ADHAN);
         return START_NOT_STICKY;
     }
 
@@ -62,45 +70,55 @@ public class PrayerAudioService extends Service {
 
     private void continueToAdhan() {
         if(adhanUri==null) { finishPlayback(); return; }
-        // Start Adhan immediately when the selected pre-prayer recitation ends.
         handler.removeCallbacks(pendingAdhan);
         handler.removeCallbacks(segmentStop);
-        play(adhanUri,false);
+        play(adhanUri,STAGE_ADHAN);
     }
 
-    private void play(Uri uri,boolean quran) {
+    private void advanceAfterQuran() {
+        if(closingUri!=null) play(closingUri,STAGE_CLOSING);
+        else continueToAdhan();
+    }
+
+    private void play(Uri uri,int nextStage) {
         releasePlayer();
         if(uri==null) { finishPlayback(); return; }
-        playingQuran=quran;
+        stage=nextStage;
         try {
             player=new MediaPlayer();
             player.setDataSource(this,uri);
             player.setOnPreparedListener(mp->{
-                if(quran && quranStartSec>0) mp.seekTo(quranStartSec*1000);
+                if(stage==STAGE_QURAN && quranStartSec>0) mp.seekTo(quranStartSec*1000);
                 mp.start();
-                if(quran && quranEndSec>quranStartSec) {
+                if(stage==STAGE_QURAN && quranEndSec>quranStartSec) {
                     handler.removeCallbacks(segmentStop);
                     handler.postDelayed(segmentStop,(long)(quranEndSec-quranStartSec)*1000L);
                 }
-                if(!quran && prayerKey!=null && prayerAtMillis>0L) {
+                if(stage==STAGE_ADHAN && prayerKey!=null && prayerAtMillis>0L) {
                     String prayerDate=java.time.Instant.ofEpochMilli(prayerAtMillis).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString();
                     getSharedPreferences("settings",MODE_PRIVATE).edit()
                         .putString("adhan_done_key",prayerKey).putString("adhan_done_date",prayerDate).apply();
                 }
             });
             player.setOnCompletionListener(mp->{
-                if(playingQuran) continueToAdhan();
+                if(stage==STAGE_INTRO) play(quranUri,STAGE_QURAN);
+                else if(stage==STAGE_QURAN) advanceAfterQuran();
+                else if(stage==STAGE_CLOSING) continueToAdhan();
                 else finishPlayback();
             });
             player.setOnErrorListener((mp,what,extra)->{
-                if(playingQuran) continueToAdhan();
+                if(stage==STAGE_INTRO) play(quranUri,STAGE_QURAN);
+                else if(stage==STAGE_QURAN) advanceAfterQuran();
+                else if(stage==STAGE_CLOSING) continueToAdhan();
                 else finishPlayback();
                 return true;
             });
             player.prepareAsync();
         } catch(Exception e) {
             releasePlayer();
-            if(quran) continueToAdhan();
+            if(nextStage==STAGE_INTRO) play(quranUri,STAGE_QURAN);
+            else if(nextStage==STAGE_QURAN) advanceAfterQuran();
+            else if(nextStage==STAGE_CLOSING) continueToAdhan();
             else finishPlayback();
         }
     }
