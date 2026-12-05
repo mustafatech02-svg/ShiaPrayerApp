@@ -127,7 +127,7 @@ public class MainActivity extends Activity {
         setContentView(scroll);clockHandler.removeCallbacks(clockTick);clockHandler.post(clockTick);PrayerTimesWidgetProvider.updateAll(this);
     }
     private void advancedSettingsDialog(){
-        String[] options={"ضبط أوقات الصلاة يدوياً","إعداد القرآن قبل الأذان","اختيار صوت القرآن","اختيار صوت الأذان","التذكير الصوتي بالصلاة على محمد وآل محمد","إدارة المكتبة الدينية","تخصيص تلاوة لكل صلاة","واجهة مواقيت الصلاة على الشاشة","اختيار ملف الاستعاذة والبسملة","اختيار ملف صدق الله العلي العظيم","إيقاف ملف الاستعاذة والبسملة","إيقاف ملف صدق الله العلي العظيم","إعداد تشغيل الصوت بالخلفية"};
+        String[] options={"ضبط أوقات الصلاة يدوياً","إعداد القرآن قبل الأذان","اختيار صوت القرآن","اختيار صوت الأذان","التذكير الصوتي بالصلاة على محمد وآل محمد","إدارة المكتبة الدينية","تخصيص تلاوة لكل صلاة","واجهة مواقيت الصلاة على الشاشة","اختيار ملف الاستعاذة والبسملة","اختيار ملف صدق الله العلي العظيم","إيقاف ملف الاستعاذة والبسملة","إيقاف ملف صدق الله العلي العظيم","إعداد تشغيل الصوت بالخلفية","معايرة المواقيت بالدقائق"};
         new AlertDialog.Builder(this).setTitle("الإعدادات المتقدمة").setItems(options,(d,which)->{
             switch(which){
                 case 0: editPrayerTimes(); break;
@@ -143,8 +143,64 @@ public class MainActivity extends Activity {
                 case 10: prefs.edit().remove("quran_intro_uri").apply();Toast.makeText(this,"تم إيقاف ملف الاستعاذة والبسملة",Toast.LENGTH_SHORT).show();break;
                 case 11: prefs.edit().remove("quran_closing_uri").apply();Toast.makeText(this,"تم إيقاف ملف صدق الله العلي العظيم",Toast.LENGTH_SHORT).show();break;
                 case 12: new AlertDialog.Builder(this).setTitle("السماح بالتشغيل بالخلفية").setMessage("حتى تستمر تلاوة القرآن والأذان عند إغلاق الشاشة، افتح معلومات التطبيق من إعدادات الهاتف، ثم البطارية، واختر «غير مقيّد» أو «السماح بالنشاط في الخلفية» إذا كان الخيار متاحاً. أبقِ إشعارات التطبيق والتنبيهات الدقيقة مفعّلة. تختلف أسماء الخيارات حسب نوع الهاتف، وقد تقيّد بعض الأجهزة التشغيل رغم ذلك.").setPositiveButton("حسناً",null).show();break;
+                case 13: prayerTimeOffsetsDialog(); break;
             }
         }).setNegativeButton("إغلاق",null).show();
+    }
+
+    private void prayerTimeOffsetsDialog(){
+        String[] names={"الفجر","الشروق","الظهر","العصر","المغرب","العشاء"};
+        String[] keys={"fajr","sunrise","dhuhr","asr","maghrib","isha"};
+        EditText[] fields=new EditText[keys.length];
+        LinearLayout box=new LinearLayout(this);
+        box.setOrientation(1);
+        box.setPadding(dp(16),0,dp(16),0);
+        TextView note=text("أدخل فرق الدقائق الموجب أو السالب بعد مقارنة الحساب الفلكي بجدول مدينتك الرسمي. النطاق من -60 إلى +60 دقيقة. هذا تصحيح محلي ولا يحوّل الحساب إلى جدول رسمي.",12,0xFF70879A);
+        box.addView(note);
+        for(int i=0;i<keys.length;i++){
+            LinearLayout row=new LinearLayout(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            TextView label=text(names[i],14,0xFF245F8F);
+            row.addView(label,new LinearLayout.LayoutParams(0,dp(48),1));
+            EditText value=new EditText(this);
+            value.setSingleLine(true);
+            value.setInputType(android.text.InputType.TYPE_CLASS_NUMBER|android.text.InputType.TYPE_NUMBER_FLAG_SIGNED);
+            value.setHint("0");
+            value.setText(String.valueOf(prefs.getInt("offset_"+keys[i],0)));
+            row.addView(value,new LinearLayout.LayoutParams(dp(100),dp(48)));
+            fields[i]=value;
+            box.addView(row);
+        }
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("معايرة المواقيت بالدقائق").setView(box)
+            .setPositiveButton("حفظ التصحيح",null).setNegativeButton("إلغاء",null).create();
+        dialog.setOnShowListener(v->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button->{
+            int[] offsets=new int[keys.length];
+            try{
+                for(int i=0;i<keys.length;i++){
+                    String raw=fields[i].getText().toString().trim();
+                    offsets[i]=raw.isEmpty()?0:Integer.parseInt(raw);
+                    if(offsets[i]<-60 || offsets[i]>60){fields[i].setError("من -60 إلى +60");return;}
+                }
+            }catch(Exception ex){Toast.makeText(this,"أدخل أرقام دقائق صحيحة",Toast.LENGTH_SHORT).show();return;}
+            SharedPreferences.Editor editor=prefs.edit();
+            for(int i=0;i<keys.length;i++)editor.putInt("offset_"+keys[i],offsets[i]);
+            editor.apply();
+            if(prefs.getBoolean("use_location_calc",false) && prefs.contains("latitude") && prefs.contains("longitude")){
+                Map<String,String> calculated=PrayerTimesCalculator.calculate(java.time.LocalDate.now(),
+                    prefs.getFloat("latitude",0),prefs.getFloat("longitude",0),18.0,4.0,14.0);
+                calculated=PrayerTimesCalculator.applyOffsets(calculated,prefs);
+                SharedPreferences.Editor timesEditor=prefs.edit();
+                for(String key:keys)timesEditor.putString(key,calculated.get(key));
+                timesEditor.apply();
+                if(prefs.getBoolean("schedule_active",false))refreshActiveSchedule();
+            } else {
+                Toast.makeText(this,"تم حفظ التصحيح للحساب الفلكي القادم؛ المواقيت اليدوية لم تتغير.",Toast.LENGTH_LONG).show();
+            }
+            PrayerTimesWidgetProvider.updateAll(this);
+            buildUi();
+            dialog.dismiss();
+        }));
+        dialog.show();
     }
 
     private void configurePrayerQuranDialog(){
