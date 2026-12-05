@@ -64,7 +64,10 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
         }
         if (!salawat) {
             String adhan=prefs.getString("adhan_uri",null);
-            boolean quranSelected=prefs.getString("quran_uri",null)!=null;
+            String prayerKey=intent.getStringExtra("key");
+            boolean perPrayerQuran=prayerKey!=null && prefs.getString("quran_uri_"+prayerKey,null)!=null;
+            boolean randomLibrary=prefs.getBoolean("random_quran_track",false) && !prefs.getStringSet("quran_library",new java.util.HashSet<>()).isEmpty();
+            boolean quranSelected=prefs.getString("quran_uri",null)!=null || perPrayerQuran || randomLibrary;
             boolean pipelineActive=prefs.getBoolean("audio_active",false);
             // The pre-prayer service owns the Quran-to-Adhan sequence; avoid a duplicate Adhan.
             String doneKey=prefs.getString("adhan_done_key","");
