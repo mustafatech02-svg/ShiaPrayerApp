@@ -89,6 +89,11 @@ public class PrayerAudioService extends Service {
         stage=nextStage;
         try {
             player=new MediaPlayer();
+            player.setWakeMode(this,android.os.PowerManager.PARTIAL_WAKE_LOCK);
+            player.setAudioAttributes(new android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build());
             player.setDataSource(this,uri);
             player.setOnPreparedListener(mp->{
                 if(stage==STAGE_QURAN && quranStartSec>0) mp.seekTo(quranStartSec*1000);
