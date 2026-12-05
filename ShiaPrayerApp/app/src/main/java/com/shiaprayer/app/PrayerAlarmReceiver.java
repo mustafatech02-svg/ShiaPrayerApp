@@ -13,8 +13,10 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context context, Intent intent) {
         android.content.SharedPreferences prefs=context.getSharedPreferences("settings",Context.MODE_PRIVATE);
         if (intent.getBooleanExtra("pre_audio", false)) {
-            String q=prefs.getString("quran_uri",null);
-            if(prefs.getBoolean("random_quran_track",false)) {
+            String prayerKey=intent.getStringExtra("key");
+            String q=prayerKey==null?null:prefs.getString("quran_uri_"+prayerKey,null);
+            if(q==null) q=prefs.getString("quran_uri",null);
+            if(q==null && prefs.getBoolean("random_quran_track",false)) {
                 java.util.ArrayList<String> tracks=new java.util.ArrayList<>(prefs.getStringSet("quran_library",new java.util.HashSet<>()));
                 if(!tracks.isEmpty()) q=tracks.get(new java.util.Random().nextInt(tracks.size()));
             }
