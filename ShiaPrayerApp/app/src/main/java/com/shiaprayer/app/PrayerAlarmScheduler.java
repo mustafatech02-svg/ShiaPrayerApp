@@ -47,7 +47,7 @@ public final class PrayerAlarmScheduler {
     private static void schedulePreAudio(Context c,String key,String title,String time,LocalDate date) {
         try {
             String[] p=time.split(":"); if(p.length!=2)return;
-            int before=c.getSharedPreferences("settings",Context.MODE_PRIVATE).getInt("quran_before_minutes",10);
+            int before=Math.max(1,c.getSharedPreferences("settings",Context.MODE_PRIVATE).getInt("quran_before_minutes",10));
             LocalDateTime prayerAt=date.atTime(Integer.parseInt(p[0]),Integer.parseInt(p[1]));
             LocalDateTime startAt=prayerAt.minusMinutes(before);
             if(!startAt.isAfter(LocalDateTime.now())) {
