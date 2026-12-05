@@ -93,5 +93,9 @@ public class ReligiousLibraryActivity extends Activity {
     private TextView label(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setGravity(Gravity.RIGHT);t.setPadding(0,dp(5),0,dp(5));if(bold)t.setTypeface(null,Typeface.BOLD);return t;}
     private void gap(LinearLayout p,int h){View v=new View(this);p.addView(v,new LinearLayout.LayoutParams(1,dp(h)));}
     private int dp(float n){return (int)(n*getResources().getDisplayMetrics().density+.5f);}
+    @Override public void onBackPressed(){
+        if(reader!=null && reader.canGoBack()) reader.goBack();
+        else super.onBackPressed();
+    }
     @Override protected void onDestroy(){if(reader!=null)reader.destroy();super.onDestroy();}
 }
