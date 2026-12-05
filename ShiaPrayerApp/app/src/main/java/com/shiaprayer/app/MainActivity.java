@@ -16,7 +16,7 @@ import android.widget.*;
 import java.util.*;
 
 public class MainActivity extends Activity {
-    private static final int PICK_QURAN = 10, PICK_ADHAN = 11, PICK_SALAWAT = 12;
+    private static final int PICK_QURAN = 10, PICK_ADHAN = 11, PICK_SALAWAT = 12, PICK_INTRO = 13, PICK_CLOSING = 14;
     private final String[] prayers = {"الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"};
     private final String[] keys = {"fajr","sunrise","dhuhr","asr","maghrib","isha"};
     private EditText[] times = new EditText[6];
@@ -125,7 +125,7 @@ public class MainActivity extends Activity {
         setContentView(scroll);clockHandler.removeCallbacks(clockTick);clockHandler.post(clockTick);PrayerTimesWidgetProvider.updateAll(this);
     }
     private void advancedSettingsDialog(){
-        String[] options={"ضبط أوقات الصلاة يدوياً","إعداد القرآن قبل الأذان","اختيار صوت القرآن","اختيار صوت الأذان","التذكير الصوتي بالصلاة على محمد وآل محمد","إدارة المكتبة الدينية","تخصيص تلاوة لكل صلاة","واجهة مواقيت الصلاة على الشاشة"};
+        String[] options={"ضبط أوقات الصلاة يدوياً","إعداد القرآن قبل الأذان","اختيار صوت القرآن","اختيار صوت الأذان","التذكير الصوتي بالصلاة على محمد وآل محمد","إدارة المكتبة الدينية","تخصيص تلاوة لكل صلاة","واجهة مواقيت الصلاة على الشاشة","اختيار ملف الاستعاذة والبسملة","اختيار ملف صدق الله العلي العظيم"};
         new AlertDialog.Builder(this).setTitle("الإعدادات المتقدمة").setItems(options,(d,which)->{
             switch(which){
                 case 0: editPrayerTimes(); break;
@@ -136,6 +136,8 @@ public class MainActivity extends Activity {
                 case 5: startActivity(new Intent(this,ReligiousLibraryActivity.class)); break;
                 case 6: configurePrayerQuranDialog(); break;
                 case 7: new AlertDialog.Builder(this).setTitle("واجهة مواقيت الصلاة").setMessage("لإظهار المواقيت على الشاشة الرئيسية: اضغط مطولاً على مساحة فارغة في شاشة الهاتف، اختر الأدوات (Widgets)، ثم اختر «طريق المؤمن» واسحب واجهة المواقيت إلى الشاشة. لإخفائها احذف الأداة من الشاشة الرئيسية.").setPositiveButton("حسناً",null).show(); break;
+                case 8: pickFile(PICK_INTRO); break;
+                case 9: pickFile(PICK_CLOSING); break;
             }
         }).setNegativeButton("إغلاق",null).show();
     }
@@ -373,6 +375,12 @@ public class MainActivity extends Activity {
         if(requestCode==PICK_SALAWAT) {
             salawatUri=uri; prefs.edit().putString("salawat_uri",uri.toString()).apply();
             Toast.makeText(this,"تم اختيار صوت التذكير",Toast.LENGTH_SHORT).show();
+        } else if(requestCode==PICK_INTRO) {
+            prefs.edit().putString("quran_intro_uri",uri.toString()).apply();
+            Toast.makeText(this,"تم اختيار ملف الاستعاذة والبسملة",Toast.LENGTH_SHORT).show();
+        } else if(requestCode==PICK_CLOSING) {
+            prefs.edit().putString("quran_closing_uri",uri.toString()).apply();
+            Toast.makeText(this,"تم اختيار ملف صدق الله العلي العظيم",Toast.LENGTH_SHORT).show();
         }
         refreshLabels();
     }
