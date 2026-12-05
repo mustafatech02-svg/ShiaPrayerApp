@@ -15,11 +15,11 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
         if (intent.getBooleanExtra("pre_audio", false)) {
             String prayerKey=intent.getStringExtra("key");
             String q=prayerKey==null?null:prefs.getString("quran_uri_"+prayerKey,null);
-            if(q==null) q=prefs.getString("quran_uri",null);
             if(q==null && prefs.getBoolean("random_quran_track",false)) {
                 java.util.ArrayList<String> tracks=new java.util.ArrayList<>(prefs.getStringSet("quran_library",new java.util.HashSet<>()));
                 if(!tracks.isEmpty()) q=tracks.get(new java.util.Random().nextInt(tracks.size()));
             }
+            if(q==null) q=prefs.getString("quran_uri",null);
             if(q==null) return;
             String a=prefs.getString("adhan_uri",null);
             Intent audio=new Intent(context,PrayerAudioService.class)
