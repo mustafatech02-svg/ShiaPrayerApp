@@ -299,7 +299,7 @@ public class MainActivity extends Activity {
             double lat=coords[which][0],lon=coords[which][1];
             prefs.edit().putFloat("latitude",(float)lat).putFloat("longitude",(float)lon).putString("city_name",names[which]).putBoolean("use_location_calc",true).apply();
             Map<String,String> result=PrayerTimesCalculator.calculate(java.time.LocalDate.now(),lat,lon,18.0,4.0,14.0);
-            SharedPreferences.Editor e=prefs.edit();for(String key:new String[]{"fajr","dhuhr","asr","maghrib","isha"})e.putString(key,result.get(key));e.apply();
+            SharedPreferences.Editor e=prefs.edit();for(String key:new String[]{"fajr","sunrise","dhuhr","asr","maghrib","isha"})e.putString(key,result.get(key));e.apply();
             PrayerTimesWidgetProvider.updateAll(this);
             if(prefs.getBoolean("schedule_active",false))refreshActiveSchedule();
             buildUi();
