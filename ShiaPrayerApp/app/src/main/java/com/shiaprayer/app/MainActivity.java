@@ -200,9 +200,32 @@ public class MainActivity extends Activity {
     private LinearLayout card(){LinearLayout c=new LinearLayout(this);c.setPadding(dp(16),dp(14),dp(16),dp(14));android.graphics.drawable.GradientDrawable b=new android.graphics.drawable.GradientDrawable();b.setColor(0xFFFFFFFF);b.setCornerRadius(dp(20));b.setStroke(dp(1),0xFFE4EAE3);c.setBackground(b);c.setElevation(dp(2));return c;}
     private void editPrayerTimes(){
         LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(dp(16),0,dp(16),0);
-        for(int i=0;i<6;i++){LinearLayout r=new LinearLayout(this);r.setGravity(Gravity.CENTER_VERTICAL);TextView n=text(prayers[i],14,0xFF155B45);r.addView(n,new LinearLayout.LayoutParams(0,dp(48),1));EditText e=new EditText(this);e.setSingleLine(true);e.setHint("HH:MM");e.setInputType(android.text.InputType.TYPE_CLASS_DATETIME|android.text.InputType.TYPE_DATETIME_VARIATION_TIME);e.setText(prefs.getString(keys[i],""));times[i]=e;r.addView(e,new LinearLayout.LayoutParams(dp(110),dp(48)));box.addView(r);}
-        new AlertDialog.Builder(this).setTitle("مواقيت الصلاة").setView(box).setPositiveButton("حفظ",(d,w)->{SharedPreferences.Editor e=prefs.edit();for(int i=0;i<6;i++){String v=times[i].getText().toString().trim();if(!v.matches("([01]?\\d|2[0-3]):[0-5]\\d")){times[i].setError("اكتب HH:MM");return;}e.putString(keys[i],v);}e.putBoolean("use_location_calc",false);e.apply();if(prefs.getBoolean("schedule_active",false))refreshActiveSchedule();buildUi();}).setNegativeButton("إلغاء",null).show();
+        for(int i=0;i<6;i++){
+            LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);
+            TextView name=text(prayers[i],14,0xFF155B45);row.addView(name,new LinearLayout.LayoutParams(0,dp(48),1));
+            EditText field=new EditText(this);field.setSingleLine(true);field.setHint("HH:MM");
+            field.setInputType(android.text.InputType.TYPE_CLASS_DATETIME|android.text.InputType.TYPE_DATETIME_VARIATION_TIME);
+            field.setText(prefs.getString(keys[i],""));times[i]=field;
+            row.addView(field,new LinearLayout.LayoutParams(dp(110),dp(48)));box.addView(row);
+        }
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("مواقيت الصلاة").setView(box)
+            .setPositiveButton("حفظ",null).setNegativeButton("إلغاء",null).create();
+        dialog.setOnShowListener(v->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button->{
+            SharedPreferences.Editor editor=prefs.edit();
+            for(int i=0;i<6;i++){
+                String value=times[i].getText().toString().trim();
+                if(!value.matches("([01]?\\d|2[0-3]):[0-5]\\d")){times[i].setError("اكتب الوقت بصيغة HH:MM");return;}
+                editor.putString(keys[i],value);
+            }
+            editor.putBoolean("use_location_calc",false);
+            editor.apply();
+            if(prefs.getBoolean("schedule_active",false))refreshActiveSchedule();
+            buildUi();
+            dialog.dismiss();
+        }));
+        dialog.show();
     }
+
     private void tasbihDialog(){LinearLayout box=new LinearLayout(this);box.setOrientation(1);TextView count=text("عداد التسبيح: "+tasbihCount,22,0xFF155B45);box.addView(count);Button plus=button("تسجيل تسبيحة");plus.setOnClickListener(v->{tasbihCount=(tasbihCount+1)%100;prefs.edit().putInt("tasbih_count",tasbihCount).apply();count.setText("عداد التسبيح: "+tasbihCount);});box.addView(plus);new AlertDialog.Builder(this).setTitle("تسبيح الزهراء عليها السلام").setMessage("الله أكبر 34 • الحمد لله 33 • سبحان الله 33").setView(box).setPositiveButton("إغلاق",null).setNeutralButton("تصفير",(d,w)->{tasbihCount=0;prefs.edit().putInt("tasbih_count",0).apply();}).show();}
     private void audioDialog(boolean adhan){Uri u=adhan?adhanUri:quranUri;String name=adhan?"الأذان":"القرآن";new AlertDialog.Builder(this).setTitle("صوت "+name).setMessage(u==null?"لم تختر ملفاً بعد":fileLabel(u,"ملف صوتي")).setPositiveButton("اختيار ملف",(d,w)->pickFile(adhan?PICK_ADHAN:PICK_QURAN)).setNeutralButton("تجربة",(d,w)->toggleAudio(u,name)).setNegativeButton("إغلاق",null).show();}
     private void reminderDialog(){LinearLayout box=new LinearLayout(this);box.setOrientation(1);salawatInterval=new Spinner(this);String[] labels={"متوقف","كل دقيقة","كل 5 دقائق","كل 10 دقائق","كل 15 دقيقة","كل 30 دقيقة","كل 60 دقيقة"};ArrayAdapter<String>a=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,labels);a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);salawatInterval.setAdapter(a);int[] vals={0,1,5,10,15,30,60};int old=prefs.getInt("salawat_interval",0);for(int i=0;i<vals.length;i++)if(vals[i]==old)salawatInterval.setSelection(i);box.addView(salawatInterval);Button chooseVoice=button("اختيار ملف صوت تذكير الصلاة");chooseVoice.setOnClickListener(v->pickFile(PICK_SALAWAT));box.addView(chooseVoice);salawatName=text(salawatUri==null?"لم يتم اختيار صوت بعد":fileLabel(salawatUri,"ملف صوتي"),12,0xFF78877E);box.addView(salawatName);Button testVoice=button("تجربة صوت التذكير");testVoice.setOnClickListener(v->toggleAudio(salawatUri,"تذكير الصلاة على محمد وآل محمد"));box.addView(testVoice);quietHoursCheck=new CheckBox(this);quietHoursCheck.setText("ساعات هدوء 10 مساءً - 6 صباحاً");quietHoursCheck.setChecked(prefs.getBoolean("quiet_hours",false));box.addView(quietHoursCheck);new AlertDialog.Builder(this).setTitle("التذكير بالصلاة على محمد وآل محمد").setView(box).setPositiveButton("حفظ",(d,w)->{int[] v={0,1,5,10,15,30,60};int m=v[salawatInterval.getSelectedItemPosition()];prefs.edit().putInt("salawat_interval",m).putBoolean("quiet_hours",quietHoursCheck.isChecked()).apply();PrayerAlarmScheduler.scheduleSalawat(this,m);}).setNegativeButton("إلغاء",null).show();}
