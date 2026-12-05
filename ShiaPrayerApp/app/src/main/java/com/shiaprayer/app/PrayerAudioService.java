@@ -44,6 +44,10 @@ public class PrayerAudioService extends Service {
             prayerAtMillis=intent.getLongExtra("prayer_at_millis",System.currentTimeMillis());
             if(stage==STAGE_WAITING) {
                 handler.removeCallbacks(pendingAdhan);
+                if(adhanUri==null) {
+                    String savedAdhan=getSharedPreferences("settings",MODE_PRIVATE).getString("adhan_uri",null);
+                    if(savedAdhan!=null) adhanUri=Uri.parse(savedAdhan);
+                }
                 play(adhanUri,STAGE_ADHAN);
             } else if(adhanUri==null && player==null) {
                 String savedAdhan=getSharedPreferences("settings",MODE_PRIVATE).getString("adhan_uri",null);
