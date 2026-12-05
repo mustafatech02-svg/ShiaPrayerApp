@@ -27,7 +27,7 @@ public final class PrayerAlarmScheduler {
             android.content.SharedPreferences p=c.getSharedPreferences("settings",Context.MODE_PRIVATE);
             if(p.getBoolean("use_location_calc",false) && p.contains("latitude") && p.contains("longitude")) {
                 Map<String,String> next=PrayerTimesCalculator.calculate(tomorrow,
-                    p.getFloat("latitude",0),p.getFloat("longitude",0),16.0,4.0,14.0);
+                    p.getFloat("latitude",0),p.getFloat("longitude",0),18.0,4.0,14.0);
                 if(next.get(key)!=null) nextTime=next.get(key);
             }
         } catch(Exception ignored) {}
