@@ -300,9 +300,13 @@ public class MainActivity extends Activity {
         try {
             LocationManager lm=(LocationManager)getSystemService(LOCATION_SERVICE);
             Location best=null;
+            boolean precise=checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED;
             for(String provider:lm.getProviders(true)) {
-                Location candidate=lm.getLastKnownLocation(provider);
-                if(candidate!=null && (best==null || candidate.getTime()>best.getTime())) best=candidate;
+                if(!precise && LocationManager.GPS_PROVIDER.equals(provider))continue;
+                try{
+                    Location candidate=lm.getLastKnownLocation(provider);
+                    if(candidate!=null && (best==null || candidate.getTime()>best.getTime())) best=candidate;
+                }catch(SecurityException ignored){}
             }
             if(best==null) {
                 Toast.makeText(this,"لم يصل موقع GPS بعد. فعّل الموقع وحاول مرة أخرى خارج المبنى.",Toast.LENGTH_LONG).show();
