@@ -50,6 +50,7 @@ public class ReligiousLibraryActivity extends Activity {
         addSourceButton(sources,"جداول أسبوعية محسوبة على الجداول المنشورة – أورنا","https://orna.news/prayer-times","توقيتات محسوبة ومقارنة بجداول مكتب السيد السيستاني للمدن العراقية؛ ليست كلها جداول منشورة مباشرة من المكتب وقد تختلف دقائق.");
         addSourceButton(sources,"مكتبة الحديث والتحقيق والمصادر","https://hadith.maktaba-fiqhiya.com/","مكتبة بحثية تضم الكافي والكتب الأربعة ووسائل الشيعة وكامل الزيارات ومصادر الرجال؛ وجود الرواية لا يعني الحكم بصحتها تلقائياً.");
         addSourceButton(sources,"مكتبة الثقلين – الحديث والقرآن والأدعية","https://thaqalayn.com/ar","مكتبة شيعية للنصوص الحديثية والقرآن والأدعية مع إظهار مصادر الكتب.");
+        addSourceButton(sources,"تلاوات القرآن الصوتية – ShiaSource","https://www.shiasource.com/audio/category/noble-quran/","فهرس تلاوات قرآنية للاستماع عبر الموقع؛ توفر التسجيلات وحقوقها تخضع للمصدر.");
         addSourceButton(sources,"مكتبة قرّاء وأذان شيعي – ShiaSource","https://www.shiasource.com/reciters/","فهرس خارجي لقراء يقدمون القرآن والأذان؛ الاستماع والتوافر يخضعان للموقع وحقوق أصحاب التسجيلات.");
         addSourceButton(sources,"أصوات الأذان الشيعي – PrayTimes","https://praytimes.org/docs/adhan","قائمة خارجية تضم تسجيلات أذان مصنفة ضمن القسم الشيعي؛ لا تُضمّن التسجيلات داخل التطبيق دون إذن.");
         addSourceButton(sources,"روضة – مكتبة صوتية شيعية","https://rawda.app/","مكتبة خارجية للقرآن والأدعية والزيارات والتسجيلات؛ تتوفر عبر موقعها وتطبيقها.");
