@@ -44,6 +44,22 @@ public final class PrayerTimesCalculator {
         out.put("isha", fmt(date, zone, noon+ishaHour*4));
         return out;
     }
+    /** Apply user-entered minute corrections to calculated times; this does not make the calculation an official timetable. */
+    public static Map<String,String> applyOffsets(Map<String,String> times, android.content.SharedPreferences prefs) {
+        Map<String,String> adjusted=new LinkedHashMap<>(times);
+        String[] keys={"fajr","sunrise","dhuhr","asr","maghrib","isha"};
+        for(String key:keys) {
+            String value=adjusted.get(key);
+            if(value==null || value.isEmpty()) continue;
+            int offset=prefs.getInt("offset_"+key,0);
+            try {
+                java.time.LocalTime time=java.time.LocalTime.parse(value,FMT).plusMinutes(offset);
+                adjusted.put(key,time.format(FMT));
+            } catch(Exception ignored) {}
+        }
+        return adjusted;
+    }
+
     private static double hourAngle(double lat, double decl, double altitude) {
         double v=(Math.sin(rad(altitude))-Math.sin(rad(lat))*Math.sin(rad(decl)))/(Math.cos(rad(lat))*Math.cos(rad(decl)));
         return Math.toDegrees(Math.acos(Math.max(-1,Math.min(1,v))));
