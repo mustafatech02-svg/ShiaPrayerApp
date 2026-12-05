@@ -1,0 +1,87 @@
+package com.shiaprayer.app;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.view.Gravity;
+import android.view.View;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+public class ReligiousLibraryActivity extends Activity {
+    private WebView reader;
+    private TextView sourceNote;
+    private static final String QURAN="https://quran.com";
+    private static final String NAHJ="https://nahjulbalaghah.com/ar/";
+    private static final String MAFATIH="https://lib.rafed.net/view.php?b_id=1731&type=c_fbook";
+    private static final String SISTANI="https://www.sistani.org/arabic/book/17/971/";
+
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        ScrollView scroll=new ScrollView(this);
+        scroll.setBackgroundColor(0xFFF3F6F2);
+        LinearLayout root=new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(14),dp(14),dp(14),dp(20));
+        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        scroll.addView(root);
+
+        LinearLayout hero=card();
+        hero.setBackground(gradient(0xFF073D32,0xFF176B52));
+        TextView title=label("المكتبة الدينية",25,0xFFFFD98A,true);
+        hero.addView(title);
+        hero.addView(label("القرآن الكريم • الأدعية والزيارات • تراث أهل البيت",13,0xFFFFFFFF,false));
+        root.addView(hero);
+        gap(root,10);
+
+        LinearLayout sources=card();
+        sources.addView(label("اختر الكتاب أو المصدر",18,0xFF155B45,true));
+        addSourceButton(sources,"القرآن الكريم",QURAN,"النص والقراءة من Quran.com");
+        addSourceButton(sources,"نهج البلاغة",NAHJ,"خطب ورسائل وحِكم منسوبة إلى أمير المؤمنين (ع).");
+        addSourceButton(sources,"مفاتيح الجنان",MAFATIH,"كتاب الشيخ عباس القمي للأدعية والزيارات.");
+        addSourceButton(sources,"المصادر والمراجع لدى مكتب السيد السيستاني",SISTANI,"مرجع ببليوغرافي يذكر طبعات ومراجع منها مفاتيح الجنان ونهج البلاغة.");
+        root.addView(sources);
+        gap(root,10);
+
+        LinearLayout note=card();
+        note.addView(label("أمانة النقل والتوثيق",16,0xFF155B45,true));
+        note.addView(label("تُفتح النصوص من مصادرها المنشورة على الإنترنت؛ لذلك يلزم اتصال بالإنترنت. وجود الدعاء أو الحديث في كتاب لا يعني وحده ثبوت صحته سنداً. سنعرض اسم الكتاب والمصدر، ولا نضع حكماً بالصحة إلا بدليل مستقل.",13,0xFF5D6C62,false));
+        root.addView(note);
+        gap(root,10);
+
+        sourceNote=label("اختر مصدراً لعرضه هنا.",12,0xFF7B887F,false);
+        root.addView(sourceNote);
+        reader=new WebView(this);
+        reader.setWebViewClient(new WebViewClient());
+        reader.getSettings().setJavaScriptEnabled(false);
+        reader.setBackgroundColor(0xFFFFFFFF);
+        root.addView(reader,new LinearLayout.LayoutParams(-1,dp(560)));
+        setContentView(scroll);
+    }
+
+    private void addSourceButton(LinearLayout parent,String title,String url,String desc) {
+        Button b=new Button(this);
+        b.setText(title+"  ↗");
+        b.setAllCaps(false);
+        b.setTextColor(0xFFFFFFFF);
+        b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF18765B));
+        b.setOnClickListener(v->{sourceNote.setText(desc+"  •  المصدر: "+url);reader.loadUrl(url);});
+        parent.addView(b,new LinearLayout.LayoutParams(-1,dp(50)));
+    }
+    private LinearLayout card(){
+        LinearLayout c=new LinearLayout(this);c.setOrientation(LinearLayout.VERTICAL);
+        c.setPadding(dp(15),dp(14),dp(15),dp(14));
+        GradientDrawable g=new GradientDrawable();g.setColor(0xFFFFFFFF);g.setCornerRadius(dp(18));g.setStroke(dp(1),0xFFE2E9E1);
+        c.setBackground(g);return c;
+    }
+    private GradientDrawable gradient(int a,int b){GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{a,b});g.setCornerRadius(dp(20));return g;}
+    private TextView label(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setGravity(Gravity.RIGHT);t.setPadding(0,dp(5),0,dp(5));if(bold)t.setTypeface(null,Typeface.BOLD);return t;}
+    private void gap(LinearLayout p,int h){View v=new View(this);p.addView(v,new LinearLayout.LayoutParams(1,dp(h)));}
+    private int dp(float n){return (int)(n*getResources().getDisplayMetrics().density+.5f);}
+    @Override protected void onDestroy(){if(reader!=null)reader.destroy();super.onDestroy();}
+}
