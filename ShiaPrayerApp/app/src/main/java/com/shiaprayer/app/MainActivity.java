@@ -123,7 +123,7 @@ public class MainActivity extends Activity {
         setContentView(scroll);clockHandler.post(clockTick);
     }
     private void advancedSettingsDialog(){
-        String[] options={"ضبط أوقات الصلاة يدوياً","إعداد القرآن قبل الأذان","اختيار صوت القرآن","اختيار صوت الأذان","التذكير الصوتي بالصلاة على محمد وآل محمد","إدارة المكتبة الدينية"};
+        String[] options={"ضبط أوقات الصلاة يدوياً","إعداد القرآن قبل الأذان","اختيار صوت القرآن","اختيار صوت الأذان","التذكير الصوتي بالصلاة على محمد وآل محمد","إدارة المكتبة الدينية","تخصيص تلاوة لكل صلاة"};
         new AlertDialog.Builder(this).setTitle("الإعدادات المتقدمة").setItems(options,(d,which)->{
             switch(which){
                 case 0: editPrayerTimes(); break;
@@ -132,7 +132,35 @@ public class MainActivity extends Activity {
                 case 3: pickFile(PICK_ADHAN); break;
                 case 4: reminderDialog(); break;
                 case 5: startActivity(new Intent(this,ReligiousLibraryActivity.class)); break;
+                case 6: configurePrayerQuranDialog(); break;
             }
+        }).setNegativeButton("إغلاق",null).show();
+    }
+
+    private void configurePrayerQuranDialog(){
+        String[] names={"الفجر","الظهر","العصر","المغرب","العشاء"};
+        String[] keys={"fajr","dhuhr","asr","maghrib","isha"};
+        new AlertDialog.Builder(this).setTitle("اختر الصلاة لتخصيص تلاوتها").setItems(names,(d,which)->{
+            java.util.ArrayList<String> tracks=new java.util.ArrayList<>(prefs.getStringSet("quran_library",new java.util.HashSet<>()));
+            if(tracks.isEmpty()){
+                new AlertDialog.Builder(this).setMessage("أضف ملفات القرآن أولاً من زر صوت القرآن.").setPositiveButton("حسناً",null).show();
+                return;
+            }
+            String[] labels=new String[tracks.size()+1];
+            labels[0]="استخدم التلاوة الافتراضية";
+            for(int i=0;i<tracks.size();i++) labels[i+1]=fileLabel(Uri.parse(tracks.get(i)),"ملف تلاوة "+(i+1));
+            String prefKey="quran_uri_"+keys[which];
+            String selected=prefs.getString(prefKey,null);
+            int checked=0;
+            if(selected!=null){int idx=tracks.indexOf(selected);if(idx>=0)checked=idx+1;}
+            final int prayerIndex=which;
+            new AlertDialog.Builder(this).setTitle("تلاوة صلاة "+names[which]).setSingleChoiceItems(labels,checked,(dialog,index)->{
+                SharedPreferences.Editor e=prefs.edit();
+                if(index==0)e.remove(prefKey);else e.putString(prefKey,tracks.get(index-1));
+                e.apply();
+                dialog.dismiss();
+                Toast.makeText(this,"تم حفظ تلاوة "+names[prayerIndex],Toast.LENGTH_SHORT).show();
+            }).setNegativeButton("إلغاء",null).show();
         }).setNegativeButton("إغلاق",null).show();
     }
 
