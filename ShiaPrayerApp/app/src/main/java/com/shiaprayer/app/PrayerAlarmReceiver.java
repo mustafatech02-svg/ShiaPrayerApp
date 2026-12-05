@@ -78,7 +78,9 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
             if (adhan!=null && !alreadyPlayed) {
                 Intent audio=new Intent(context,PrayerAudioService.class);
                 if(quranSelected && pipelineActive) {
-                    audio.putExtra("start_adhan_now",true);
+                    audio.putExtra("start_adhan_now",true)
+                            .putExtra("prayer_key",prayerKey)
+                            .putExtra("prayer_at_millis",System.currentTimeMillis());
                 } else {
                     audio.putExtra("adhan_uri",adhan);
                 }
