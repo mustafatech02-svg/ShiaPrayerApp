@@ -34,7 +34,7 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
         String title = salawat ? "تذكير طريق المؤمن" : intent.getStringExtra("title");
         if (title == null) title = "حان وقت الصلاة";
         String message = intent.getStringExtra("message");
-        if (message == null) message = "اللهم صل على محمد وآل محمد";
+        if (message == null) message = salawat ? "هل صليت على محمد وآل محمد اليوم؟" : "اللهم صل على محمد وآل محمد";
         NotificationManager nm=(NotificationManager)context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT>=26) nm.createNotificationChannel(new NotificationChannel(CHANNEL,"تنبيهات الصلاة",NotificationManager.IMPORTANCE_HIGH));
         Notification.Builder b = Build.VERSION.SDK_INT >= 26
