@@ -35,12 +35,14 @@ public class PrayerAudioService extends Service {
         startForeground(NOTIFICATION_ID,nb.build());
 
         getSharedPreferences("settings",MODE_PRIVATE).edit().putBoolean("audio_active",true).apply();
+        String single=intent.getStringExtra("single_audio_uri");
         String q=intent.getStringExtra("quran_uri");
         String a=intent.getStringExtra("adhan_uri");
         adhanUri=a==null?null:Uri.parse(a);
         prayerAtMillis=intent.getLongExtra("prayer_at_millis",0L);
         Uri quranUri=q==null?null:Uri.parse(q);
-        if(quranUri!=null) play(quranUri,true); else play(adhanUri,false);
+        if(single!=null) play(Uri.parse(single),false);
+        else if(quranUri!=null) play(quranUri,true); else play(adhanUri,false);
         return START_NOT_STICKY;
     }
 
