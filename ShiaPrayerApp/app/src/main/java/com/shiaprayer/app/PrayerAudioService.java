@@ -22,7 +22,7 @@ public class PrayerAudioService extends Service {
     private int quranEndSec=0;
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final Runnable pendingAdhan=()->play(adhanUri,STAGE_ADHAN);
-    private final Runnable segmentStop=()->continueToAdhan();
+    private final Runnable segmentStop=()->advanceAfterQuran();
 
     @Override public int onStartCommand(Intent intent,int flags,int startId) {
         if(intent==null) { stopSelf(); return START_NOT_STICKY; }
