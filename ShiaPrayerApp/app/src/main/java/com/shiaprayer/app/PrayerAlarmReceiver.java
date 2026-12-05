@@ -12,6 +12,7 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
     public static final String CHANNEL = "noor_prayer_alerts";
     @Override public void onReceive(Context context, Intent intent) {
         android.content.SharedPreferences prefs=context.getSharedPreferences("settings",Context.MODE_PRIVATE);
+        if(!intent.getBooleanExtra("salawat",false) && !prefs.getBoolean("schedule_active",false)) return;
         if (intent.getBooleanExtra("pre_audio", false)) {
             String prayerKey=intent.getStringExtra("key");
             String q=prayerKey==null?null:prefs.getString("quran_uri_"+prayerKey,null);
