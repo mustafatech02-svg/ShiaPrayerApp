@@ -125,7 +125,7 @@ public class MainActivity extends Activity {
         setContentView(scroll);clockHandler.removeCallbacks(clockTick);clockHandler.post(clockTick);PrayerTimesWidgetProvider.updateAll(this);
     }
     private void advancedSettingsDialog(){
-        String[] options={"ضبط أوقات الصلاة يدوياً","إعداد القرآن قبل الأذان","اختيار صوت القرآن","اختيار صوت الأذان","التذكير الصوتي بالصلاة على محمد وآل محمد","إدارة المكتبة الدينية","تخصيص تلاوة لكل صلاة","واجهة مواقيت الصلاة على الشاشة","اختيار ملف الاستعاذة والبسملة","اختيار ملف صدق الله العلي العظيم"};
+        String[] options={"ضبط أوقات الصلاة يدوياً","إعداد القرآن قبل الأذان","اختيار صوت القرآن","اختيار صوت الأذان","التذكير الصوتي بالصلاة على محمد وآل محمد","إدارة المكتبة الدينية","تخصيص تلاوة لكل صلاة","واجهة مواقيت الصلاة على الشاشة","اختيار ملف الاستعاذة والبسملة","اختيار ملف صدق الله العلي العظيم","إيقاف ملف الاستعاذة والبسملة","إيقاف ملف صدق الله العلي العظيم"};
         new AlertDialog.Builder(this).setTitle("الإعدادات المتقدمة").setItems(options,(d,which)->{
             switch(which){
                 case 0: editPrayerTimes(); break;
@@ -138,6 +138,8 @@ public class MainActivity extends Activity {
                 case 7: new AlertDialog.Builder(this).setTitle("واجهة مواقيت الصلاة").setMessage("لإظهار المواقيت على الشاشة الرئيسية: اضغط مطولاً على مساحة فارغة في شاشة الهاتف، اختر الأدوات (Widgets)، ثم اختر «طريق المؤمن» واسحب واجهة المواقيت إلى الشاشة. لإخفائها احذف الأداة من الشاشة الرئيسية.").setPositiveButton("حسناً",null).show(); break;
                 case 8: pickFile(PICK_INTRO); break;
                 case 9: pickFile(PICK_CLOSING); break;
+                case 10: prefs.edit().remove("quran_intro_uri").apply();Toast.makeText(this,"تم إيقاف ملف الاستعاذة والبسملة",Toast.LENGTH_SHORT).show();break;
+                case 11: prefs.edit().remove("quran_closing_uri").apply();Toast.makeText(this,"تم إيقاف ملف صدق الله العلي العظيم",Toast.LENGTH_SHORT).show();break;
             }
         }).setNegativeButton("إغلاق",null).show();
     }
