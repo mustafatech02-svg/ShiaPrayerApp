@@ -17,6 +17,9 @@ public class PrayerAudioService extends Service {
     private boolean playingQuran=false;
     private long prayerAtMillis=0L;
     private String prayerKey;
+    private int quranStartSec=0;
+    private int quranEndSec=0;
+    private final Runnable segmentStop=()->continueToAdhan();
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final Runnable pendingAdhan=()->play(adhanUri,false);
 
@@ -42,6 +45,8 @@ public class PrayerAudioService extends Service {
         adhanUri=a==null?null:Uri.parse(a);
         prayerAtMillis=intent.getLongExtra("prayer_at_millis",0L);
         prayerKey=intent.getStringExtra("prayer_key");
+        quranStartSec=intent.getIntExtra("quran_start_sec",0);
+        quranEndSec=intent.getIntExtra("quran_end_sec",0);
         Uri quranUri=q==null?null:Uri.parse(q);
         if(single!=null) play(Uri.parse(single),false);
         else if(quranUri!=null) play(quranUri,true); else play(adhanUri,false);
@@ -59,6 +64,7 @@ public class PrayerAudioService extends Service {
         if(adhanUri==null) { finishPlayback(); return; }
         // Start Adhan immediately when the selected pre-prayer recitation ends.
         handler.removeCallbacks(pendingAdhan);
+        handler.removeCallbacks(segmentStop);
         play(adhanUri,false);
     }
 
@@ -70,7 +76,12 @@ public class PrayerAudioService extends Service {
             player=new MediaPlayer();
             player.setDataSource(this,uri);
             player.setOnPreparedListener(mp->{
+                if(quran && quranStartSec>0) mp.seekTo(quranStartSec*1000);
                 mp.start();
+                if(quran && quranEndSec>quranStartSec) {
+                    handler.removeCallbacks(segmentStop);
+                    handler.postDelayed(segmentStop,(long)(quranEndSec-quranStartSec)*1000L);
+                }
                 if(!quran && prayerKey!=null && prayerAtMillis>0L) {
                     String prayerDate=java.time.Instant.ofEpochMilli(prayerAtMillis).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString();
                     getSharedPreferences("settings",MODE_PRIVATE).edit()
@@ -96,6 +107,7 @@ public class PrayerAudioService extends Service {
 
     private void finishPlayback() {
         handler.removeCallbacks(pendingAdhan);
+        handler.removeCallbacks(segmentStop);
         releasePlayer();
         stopForeground(true);
         stopSelf();
@@ -105,6 +117,7 @@ public class PrayerAudioService extends Service {
     }
     @Override public void onDestroy(){
         handler.removeCallbacks(pendingAdhan);
+        handler.removeCallbacks(segmentStop);
         releasePlayer();
         getSharedPreferences("settings",MODE_PRIVATE).edit().putBoolean("audio_active",false).apply();
         super.onDestroy();
