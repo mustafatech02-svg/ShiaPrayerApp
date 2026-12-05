@@ -298,7 +298,8 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this).setTitle("اختر مدينتك").setItems(names,(d,which)->{
             double lat=coords[which][0],lon=coords[which][1];
             prefs.edit().putFloat("latitude",(float)lat).putFloat("longitude",(float)lon).putString("city_name",names[which]).putBoolean("use_location_calc",true).apply();
-            Map<String,String> result=PrayerTimesCalculator.calculate(java.time.LocalDate.now(),lat,lon,18.0,4.0,14.0);
+            Map<String,String> result=PrayerTimesCalculator.applyOffsets(
+                    PrayerTimesCalculator.calculate(java.time.LocalDate.now(),lat,lon,18.0,4.0,14.0),prefs);
             SharedPreferences.Editor e=prefs.edit();for(String key:new String[]{"fajr","sunrise","dhuhr","asr","maghrib","isha"})e.putString(key,result.get(key));e.apply();
             PrayerTimesWidgetProvider.updateAll(this);
             if(prefs.getBoolean("schedule_active",false))refreshActiveSchedule();
@@ -332,8 +333,9 @@ public class MainActivity extends Activity {
                 return;
             }
             prefs.edit().putFloat("latitude",(float)best.getLatitude()).putFloat("longitude",(float)best.getLongitude()).putString("city_name","موقعي الحالي").putBoolean("use_location_calc",true).apply();
-            Map<String,String> result=PrayerTimesCalculator.calculate(java.time.LocalDate.now(),
-                    best.getLatitude(),best.getLongitude(),18.0,4.0,14.0);
+            Map<String,String> result=PrayerTimesCalculator.applyOffsets(
+                    PrayerTimesCalculator.calculate(java.time.LocalDate.now(),
+                        best.getLatitude(),best.getLongitude(),18.0,4.0,14.0),prefs);
             android.content.SharedPreferences.Editor saved=prefs.edit();
             for(int i=0;i<keys.length;i++) saved.putString(keys[i],result.get(keys[i]));
             saved.apply();
