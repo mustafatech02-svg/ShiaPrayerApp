@@ -108,7 +108,8 @@ public class MainActivity extends Activity {
         showPrayerNotificationCheck=new CheckBox(this);showPrayerNotificationCheck.setText("إظهار مواقيت الصلاة بشكل دائم في شريط الإشعارات");showPrayerNotificationCheck.setChecked(prefs.getBoolean("show_prayer_notification",true));auto.addView(showPrayerNotificationCheck);
         quranBeforeInput=new EditText(this);quranBeforeInput.setSingleLine(true);quranBeforeInput.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);quranBeforeInput.setText(String.valueOf(prefs.getInt("quran_before_minutes",10)));auto.addView(quranBeforeInput);
         status=text("احفظ مواقيت الصلاة ثم فعّل التنبيهات.",12,0xFF70879A);auto.addView(status);
-        Button enable=button("حفظ وتفعيل جدول الصلاة");enable.setOnClickListener(v->activateSchedule());auto.addView(enable);root.addView(auto);
+        Button enable=button("حفظ وتفعيل جدول الصلاة");enable.setOnClickListener(v->activateSchedule());auto.addView(enable);
+        Button disable=button("إيقاف تنبيهات الصلاة");disable.setOnClickListener(v->disableSchedule());auto.addView(disable);root.addView(auto);
         addSpace(root,14);
         LinearLayout culture=card();culture.setOrientation(1);
         TextView ct=text("ثقافة ونور",19,0xFF245F8F);ct.setTypeface(null,1);culture.addView(ct);
@@ -239,6 +240,14 @@ public class MainActivity extends Activity {
         PrayerAlarmScheduler.scheduleAll(this,map);
         PrayerAlarmScheduler.scheduleSalawat(this,prefs.getInt("salawat_interval",0));
         if(prefs.getBoolean("show_prayer_notification",true))PrayerScheduleNotification.update(this,map);else PrayerScheduleNotification.cancel(this);
+    }
+
+    private void disableSchedule(){
+        PrayerAlarmScheduler.cancelAll(this);
+        prefs.edit().putBoolean("schedule_active",false).putBoolean("exact_alarm_setup_pending",false).apply();
+        PrayerScheduleNotification.cancel(this);
+        status.setText("تنبيهات الصلاة متوقفة.");
+        Toast.makeText(this,"تم إيقاف تنبيهات الصلاة",Toast.LENGTH_SHORT).show();
     }
 
     private void activateSchedule(){
