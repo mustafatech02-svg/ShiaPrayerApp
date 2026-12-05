@@ -50,7 +50,7 @@ public class NoorWisdomActivity extends Activity {
         LinearLayout poem = card();
         poem.addView(label("على درب النور", 18, 0xFF155B45, true));
         poem.addView(label("إذا ضاقَ الطريقُ فكنْ رجاءً\nوإن طالَ المسيرُ فكنْ يقينَا\nوازرعْ في القلوبِ ضياءَ خيرٍ\nتجدْ أثرَ المحبّةِ ياسمينَا", 17, 0xFF39483F));
-        poem.addView(label("نص أدبي أصلي أُعدّ لقسم نور المؤمن.", 11, 0xFF8B958D));
+        poem.addView(label("نص أدبي أصلي أُعدّ لقسم طريق المؤمن.", 11, 0xFF8B958D));
         root.addView(poem);
 
         gap(root, 10);
@@ -59,7 +59,7 @@ public class NoorWisdomActivity extends Activity {
         note.addView(label("كل نص منقول سيُعرض مع اسم الكتاب والباب أو رقم الحكمة والطبعة متى توفرت. وكتاب نهج البلاغة مصدر أدبي وتراثي مهم، لكن ورود النص فيه وحده لا يعني أن كل نص فيه صحيح السند وفق اصطلاح علم الرجال. لن نضع وسم «صحيح» إلا بعد تحقق مستقل من السند والمصدر.", 13, 0xFF66736A));
         root.addView(note);
 
-        TextView footer = label("نور المؤمن • العلم أمانة", 12, 0xFF87948B);
+        TextView footer = label("طريق المؤمن • العلم أمانة", 12, 0xFF87948B);
         footer.setGravity(Gravity.CENTER);
         footer.setPadding(0, dp(18), 0, 0);
         root.addView(footer);
