@@ -22,10 +22,13 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
             if(q==null) q=prefs.getString("quran_uri",null);
             if(q==null) return;
             String a=prefs.getString("adhan_uri",null);
+            String selectedKey=prayerKey==null?"":prayerKey;
             Intent audio=new Intent(context,PrayerAudioService.class)
                     .putExtra("quran_uri",q)
+                    .putExtra("quran_start_sec",prefs.getInt("quran_start_sec_"+selectedKey,0))
+                    .putExtra("quran_end_sec",prefs.getInt("quran_end_sec_"+selectedKey,0))
                     .putExtra("prayer_at_millis",intent.getLongExtra("prayer_at_millis",0L))
-                    .putExtra("prayer_key",intent.getStringExtra("key"));
+                    .putExtra("prayer_key",prayerKey);
             if(a!=null) audio.putExtra("adhan_uri",a);
             if(Build.VERSION.SDK_INT>=26) context.startForegroundService(audio); else context.startService(audio);
             return;
