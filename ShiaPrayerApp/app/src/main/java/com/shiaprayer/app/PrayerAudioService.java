@@ -12,7 +12,7 @@ import android.os.IBinder;
 public class PrayerAudioService extends Service {
     private static final int NOTIFICATION_ID=7301;
     public static final String ACTION_STOP = "com.shiaprayer.app.STOP_AUDIO";
-    private static final int STAGE_SINGLE=0, STAGE_INTRO=1, STAGE_QURAN=2, STAGE_CLOSING=3, STAGE_ADHAN=4;
+    private static final int STAGE_SINGLE=0, STAGE_INTRO=1, STAGE_QURAN=2, STAGE_CLOSING=3, STAGE_ADHAN=4, STAGE_WAITING=5;
     private MediaPlayer player;
     private Uri adhanUri, quranUri, introUri, closingUri;
     private int stage=STAGE_SINGLE;
@@ -38,6 +38,14 @@ public class PrayerAudioService extends Service {
           .addAction(android.R.drawable.ic_media_pause,"إيقاف الصوت",stopPending)
           .setOngoing(true);
         startForeground(NOTIFICATION_ID,nb.build());
+
+        if(intent.getBooleanExtra("start_adhan_now",false)) {
+            if(stage==STAGE_WAITING) {
+                handler.removeCallbacks(pendingAdhan);
+                play(adhanUri,STAGE_ADHAN);
+            }
+            return START_NOT_STICKY;
+        }
 
         getSharedPreferences("settings",MODE_PRIVATE).edit().putBoolean("audio_active",true).apply();
         String single=intent.getStringExtra("single_audio_uri");
@@ -73,8 +81,10 @@ public class PrayerAudioService extends Service {
         handler.removeCallbacks(pendingAdhan);
         handler.removeCallbacks(segmentStop);
         long wait=prayerAtMillis-System.currentTimeMillis();
-        if(wait>0L) handler.postDelayed(pendingAdhan,wait);
-        else play(adhanUri,STAGE_ADHAN);
+        if(wait>0L) {
+            stage=STAGE_WAITING;
+            handler.postDelayed(pendingAdhan,wait);
+        } else play(adhanUri,STAGE_ADHAN);
     }
 
     private void advanceAfterQuran() {
