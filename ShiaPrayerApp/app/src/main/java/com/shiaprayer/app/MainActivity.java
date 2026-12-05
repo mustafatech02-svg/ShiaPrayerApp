@@ -82,7 +82,7 @@ public class MainActivity extends Activity {
         LinearLayout titleRow=new LinearLayout(this); titleRow.setGravity(Gravity.CENTER_VERTICAL);
         TextView pt=text("مواقيت الصلاة",20,0xFF245F8F); pt.setTypeface(null,1); titleRow.addView(pt,new LinearLayout.LayoutParams(0,-2,1));
         TextView edit=text("تعديل الأوقات ✎",12,0xFF4A91C5); edit.setOnClickListener(v->editPrayerTimes()); titleRow.addView(edit); prayersCard.addView(titleRow);
-        prayersCard.addView(text("المواقيت المحفوظة على جهازك",12,0xFF8499AA));
+        prayersCard.addView(text("المدينة: "+prefs.getString("city_name","لم تُحدد بعد")+"  •  المواقيت المحفوظة على جهازك",12,0xFF8499AA));
         HorizontalScrollView hs=new HorizontalScrollView(this); hs.setHorizontalScrollBarEnabled(false); LinearLayout row=new LinearLayout(this);
         for(int i=0;i<6;i++){ LinearLayout tile=new LinearLayout(this); tile.setOrientation(1); tile.setGravity(Gravity.CENTER); tile.setPadding(dp(10),dp(10),dp(10),dp(10));
             android.graphics.drawable.GradientDrawable tb=new android.graphics.drawable.GradientDrawable(); tb.setColor(0xFFF3F9FE);tb.setCornerRadius(dp(15));tb.setStroke(dp(1),0xFFD8E8F4);tile.setBackground(tb);
@@ -221,7 +221,7 @@ public class MainActivity extends Activity {
                 if(!value.matches("([01]?\\d|2[0-3]):[0-5]\\d")){times[i].setError("اكتب الوقت بصيغة HH:MM");return;}
                 editor.putString(keys[i],value);
             }
-            editor.putBoolean("use_location_calc",false);
+            editor.putBoolean("use_location_calc",false).putString("city_name","إعداد يدوي");
             editor.apply();
             PrayerTimesWidgetProvider.updateAll(this);
             if(prefs.getBoolean("schedule_active",false))refreshActiveSchedule();
@@ -297,7 +297,7 @@ public class MainActivity extends Activity {
         double[][] coords={{30.5085,47.7804},{33.3152,44.3661},{32.0259,44.3358},{32.6160,44.0249},{33.3800,44.3400},{31.0570,46.2570},{31.8350,47.1440},{36.1900,44.0090},{36.3400,43.1300}};
         new AlertDialog.Builder(this).setTitle("اختر مدينتك").setItems(names,(d,which)->{
             double lat=coords[which][0],lon=coords[which][1];
-            prefs.edit().putFloat("latitude",(float)lat).putFloat("longitude",(float)lon).putBoolean("use_location_calc",true).apply();
+            prefs.edit().putFloat("latitude",(float)lat).putFloat("longitude",(float)lon).putString("city_name",names[which]).putBoolean("use_location_calc",true).apply();
             Map<String,String> result=PrayerTimesCalculator.calculate(java.time.LocalDate.now(),lat,lon,18.0,4.0,14.0);
             SharedPreferences.Editor e=prefs.edit();for(String key:new String[]{"fajr","dhuhr","asr","maghrib","isha"})e.putString(key,result.get(key));e.apply();
             PrayerTimesWidgetProvider.updateAll(this);
@@ -331,7 +331,7 @@ public class MainActivity extends Activity {
                 Toast.makeText(this,"لم يصل موقع GPS بعد. فعّل الموقع وحاول مرة أخرى خارج المبنى.",Toast.LENGTH_LONG).show();
                 return;
             }
-            prefs.edit().putFloat("latitude",(float)best.getLatitude()).putFloat("longitude",(float)best.getLongitude()).putBoolean("use_location_calc",true).apply();
+            prefs.edit().putFloat("latitude",(float)best.getLatitude()).putFloat("longitude",(float)best.getLongitude()).putString("city_name","موقعي الحالي").putBoolean("use_location_calc",true).apply();
             Map<String,String> result=PrayerTimesCalculator.calculate(java.time.LocalDate.now(),
                     best.getLatitude(),best.getLongitude(),18.0,4.0,14.0);
             android.content.SharedPreferences.Editor saved=prefs.edit();
