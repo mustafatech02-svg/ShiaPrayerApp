@@ -21,6 +21,7 @@ public final class PrayerAlarmScheduler {
         }
     }
     static void scheduleNextDay(Context c,String key,String title,String message,String time) {
+        if(!c.getSharedPreferences("settings",Context.MODE_PRIVATE).getBoolean("schedule_active",false)) return;
         LocalDate tomorrow=LocalDate.now().plusDays(1);
         String nextTime=time;
         try {
