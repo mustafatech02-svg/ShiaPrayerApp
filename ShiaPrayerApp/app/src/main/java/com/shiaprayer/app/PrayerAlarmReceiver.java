@@ -43,6 +43,13 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
         b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
                 .setContentTitle(title).setContentText(message).setAutoCancel(true);
         nm.notify((int)(System.currentTimeMillis()%Integer.MAX_VALUE),b.build());
+        if (salawat) {
+            String voice=prefs.getString("salawat_uri",null);
+            if(voice!=null) {
+                Intent audio=new Intent(context,PrayerAudioService.class).putExtra("single_audio_uri",voice);
+                if(Build.VERSION.SDK_INT>=26) context.startForegroundService(audio); else context.startService(audio);
+            }
+        }
         if (!salawat) {
             String adhan=prefs.getString("adhan_uri",null);
             boolean quranSelected=prefs.getString("quran_uri",null)!=null;
