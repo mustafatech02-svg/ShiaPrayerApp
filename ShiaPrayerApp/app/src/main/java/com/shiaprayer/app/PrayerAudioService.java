@@ -72,7 +72,9 @@ public class PrayerAudioService extends Service {
         if(adhanUri==null) { finishPlayback(); return; }
         handler.removeCallbacks(pendingAdhan);
         handler.removeCallbacks(segmentStop);
-        play(adhanUri,STAGE_ADHAN);
+        long wait=prayerAtMillis-System.currentTimeMillis();
+        if(wait>0L) handler.postDelayed(pendingAdhan,wait);
+        else play(adhanUri,STAGE_ADHAN);
     }
 
     private void advanceAfterQuran() {
