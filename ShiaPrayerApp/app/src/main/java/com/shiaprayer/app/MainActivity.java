@@ -111,9 +111,30 @@ public class MainActivity extends Activity {
         culture.addView(text("حِكم من تراث أمير المؤمنين، وخواطر وأدب مختار",12,0xFF78877E));
         Button wisdom=button("من نور الحكمة والأدب");wisdom.setOnClickListener(v->startActivity(new Intent(this,NoorWisdomActivity.class)));culture.addView(wisdom);
         root.addView(culture);
+        addSpace(root,14);
+        LinearLayout library=card();library.setOrientation(1);
+        TextView lt=text("المكتبة الدينية والزيارات",19,0xFF155B45);lt.setTypeface(null,1);library.addView(lt);
+        library.addView(text("القرآن الكريم • نهج البلاغة • مفاتيح الجنان • مصادر موثقة",12,0xFF78877E));
+        Button lib=button("فتح مكتبة الكتب والأدعية والزيارات");lib.setOnClickListener(v->startActivity(new Intent(this,ReligiousLibraryActivity.class)));library.addView(lib);root.addView(library);
+        addSpace(root,8);
+        Button advanced=button("⚙ الإعدادات المتقدمة");advanced.setOnClickListener(v->advancedSettingsDialog());root.addView(advanced);
         addSpace(root,14);TextView footer=text("طريق المؤمن • تقبّل الله طاعاتكم",12,0xFF87948B);footer.setGravity(Gravity.CENTER);root.addView(footer);
         setContentView(scroll);clockHandler.post(clockTick);
     }
+    private void advancedSettingsDialog(){
+        String[] options={"ضبط أوقات الصلاة يدوياً","إعداد القرآن قبل الأذان","اختيار صوت القرآن","اختيار صوت الأذان","التذكير الصوتي بالصلاة على محمد وآل محمد","إدارة المكتبة الدينية"};
+        new AlertDialog.Builder(this).setTitle("الإعدادات المتقدمة").setItems(options,(d,which)->{
+            switch(which){
+                case 0: editPrayerTimes(); break;
+                case 1: new AlertDialog.Builder(this).setTitle("القرآن قبل الأذان").setMessage("حدد عدد الدقائق في خانة إعداد القرآن قبل الأذان على الشاشة الرئيسية، ثم اضغط حفظ وتفعيل جدول الصلاة.").setPositiveButton("حسناً",null).show(); break;
+                case 2: pickFile(PICK_QURAN); break;
+                case 3: pickFile(PICK_ADHAN); break;
+                case 4: reminderDialog(); break;
+                case 5: startActivity(new Intent(this,ReligiousLibraryActivity.class)); break;
+            }
+        }).setNegativeButton("إغلاق",null).show();
+    }
+
     private LinearLayout card(){LinearLayout c=new LinearLayout(this);c.setPadding(dp(16),dp(14),dp(16),dp(14));android.graphics.drawable.GradientDrawable b=new android.graphics.drawable.GradientDrawable();b.setColor(0xFFFFFFFF);b.setCornerRadius(dp(20));b.setStroke(dp(1),0xFFE4EAE3);c.setBackground(b);c.setElevation(dp(2));return c;}
     private void editPrayerTimes(){
         LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(dp(16),0,dp(16),0);
