@@ -54,6 +54,7 @@ public class ReligiousLibraryActivity extends Activity {
         addSourceButton(sources,"تلاوات القرآن الصوتية – ShiaSource","https://www.shiasource.com/audio/category/noble-quran/","فهرس تلاوات قرآنية للاستماع عبر الموقع؛ توفر التسجيلات وحقوقها تخضع للمصدر.");
         addSourceButton(sources,"مكتبة قرّاء وأذان شيعي – ShiaSource","https://www.shiasource.com/reciters/","فهرس خارجي لقراء يقدمون القرآن والأذان؛ الاستماع والتوافر يخضعان للموقع وحقوق أصحاب التسجيلات.");
         addSourceButton(sources,"أصوات الأذان الشيعي – PrayTimes","https://praytimes.org/docs/adhan","قائمة خارجية تضم تسجيلات أذان مصنفة ضمن القسم الشيعي؛ لا تُضمّن التسجيلات داخل التطبيق دون إذن.");
+        addSourceButton(sources,"تسجيل أذان بصوت سعيد حاتم‌زاده ورمزيار – CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:AzaanMaahur.ogg","تسجيل أذان فارسي بمقام ماهور، مدته نحو 2:48. الترخيص يسمح بإعادة الاستخدام مع ذكر المؤلف ورابط CC BY-SA 4.0؛ إذا نُشر تعديل فيلزم ترخيص مشاركة مماثل. نزّل التسجيل من المصدر ثم استورده من إعدادات صوت الأذان.");
         addSourceButton(sources,"روضة – مكتبة صوتية شيعية","https://rawda.app/","مكتبة خارجية للقرآن والأدعية والزيارات والتسجيلات؛ تتوفر عبر موقعها وتطبيقها.");
         root.addView(sources);
         gap(root,10);
