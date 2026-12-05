@@ -22,8 +22,9 @@ public class PrayerBootReceiver extends BroadcastReceiver {
         String[] keys={"fajr","dhuhr","asr","maghrib","isha"};
         Map<String,String> times=new HashMap<>();
         if(p.getBoolean("use_location_calc",false) && p.contains("latitude") && p.contains("longitude")) {
-            times.putAll(PrayerTimesCalculator.calculate(java.time.LocalDate.now(),
-                p.getFloat("latitude",0),p.getFloat("longitude",0),18.0,4.0,14.0));
+            times.putAll(PrayerTimesCalculator.applyOffsets(
+                PrayerTimesCalculator.calculate(java.time.LocalDate.now(),
+                    p.getFloat("latitude",0),p.getFloat("longitude",0),18.0,4.0,14.0),p));
             SharedPreferences.Editor editor=p.edit();
             for(String key:keys) editor.putString(key,times.get(key));
             editor.apply();
