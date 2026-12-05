@@ -23,7 +23,7 @@ public class MainActivity extends Activity {
     private TextView quranName, adhanName, salawatName, status;
     private EditText quranBeforeInput;
     private android.widget.Spinner salawatInterval;
-    private CheckBox quietHoursCheck;
+    private CheckBox quietHoursCheck, randomQuranCheck;
     private android.content.SharedPreferences prefs;
     private Uri quranUri, adhanUri, salawatUri;
     private MediaPlayer player;
@@ -102,6 +102,7 @@ public class MainActivity extends Activity {
         addSpace(root,14);
         LinearLayout auto=card();auto.setOrientation(1);TextView at=text("القرآن قبل الأذان والتنبيهات",18,0xFF155B45);at.setTypeface(null,1);auto.addView(at);
         auto.addView(text("عدد الدقائق التي يبدأ فيها القرآن قبل الصلاة",12,0xFF78877E));
+        randomQuranCheck=new CheckBox(this);randomQuranCheck.setText("اختيار ملف تلاوة عشوائي من مكتبتي عند كل صلاة");randomQuranCheck.setChecked(prefs.getBoolean("random_quran_track",false));auto.addView(randomQuranCheck);
         quranBeforeInput=new EditText(this);quranBeforeInput.setSingleLine(true);quranBeforeInput.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);quranBeforeInput.setText(String.valueOf(prefs.getInt("quran_before_minutes",10)));auto.addView(quranBeforeInput);
         status=text("احفظ مواقيت الصلاة ثم فعّل التنبيهات.",12,0xFF78877E);auto.addView(status);
         Button enable=button("حفظ وتفعيل جدول الصلاة");enable.setOnClickListener(v->activateSchedule());auto.addView(enable);root.addView(auto);
@@ -154,7 +155,7 @@ public class MainActivity extends Activity {
         try { before=Integer.parseInt(quranBeforeInput.getText().toString()); }
         catch(Exception e) { quranBeforeInput.setError("اكتب رقماً صحيحاً"); return; }
         if(before<0||before>180){quranBeforeInput.setError("من 0 إلى 180 دقيقة");return;}
-        prefs.edit().putInt("quran_before_minutes",before).apply();
+        prefs.edit().putInt("quran_before_minutes",before).putBoolean("random_quran_track",randomQuranCheck!=null&&randomQuranCheck.isChecked()).apply();
         if(android.os.Build.VERSION.SDK_INT>=31){
             AlarmManager am=(AlarmManager)getSystemService(ALARM_SERVICE);
             if(!am.canScheduleExactAlarms()){
