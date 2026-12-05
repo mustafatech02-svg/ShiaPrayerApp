@@ -58,7 +58,8 @@ public class ReligiousLibraryActivity extends Activity {
         root.addView(sourceNote);
         reader=new WebView(this);
         reader.setWebViewClient(new WebViewClient());
-        reader.getSettings().setJavaScriptEnabled(false);
+        reader.getSettings().setJavaScriptEnabled(true);
+        reader.getSettings().setDomStorageEnabled(true);
         reader.setBackgroundColor(0xFFFFFFFF);
         root.addView(reader,new LinearLayout.LayoutParams(-1,dp(560)));
         setContentView(scroll);
