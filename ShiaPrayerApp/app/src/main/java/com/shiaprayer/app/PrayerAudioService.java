@@ -43,7 +43,7 @@ public class PrayerAudioService extends Service {
             if(stage==STAGE_WAITING) {
                 handler.removeCallbacks(pendingAdhan);
                 play(adhanUri,STAGE_ADHAN);
-            } else if(adhanUri==null) {
+            } else if(adhanUri==null && player==null) {
                 String savedAdhan=getSharedPreferences("settings",MODE_PRIVATE).getString("adhan_uri",null);
                 if(savedAdhan!=null) play(Uri.parse(savedAdhan),STAGE_ADHAN);
             }
