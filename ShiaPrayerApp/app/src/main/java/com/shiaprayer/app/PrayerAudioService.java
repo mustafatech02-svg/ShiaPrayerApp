@@ -5,8 +5,9 @@ import android.content.*;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.IBinder;
-import java.io.IOException;
 
 public class PrayerAudioService extends Service {
     private static final int NOTIFICATION_ID=7301;
@@ -14,8 +15,12 @@ public class PrayerAudioService extends Service {
     private MediaPlayer player;
     private Uri adhanUri;
     private boolean playingQuran=false;
+    private long prayerAtMillis=0L;
+    private final Handler handler=new Handler(Looper.getMainLooper());
+    private final Runnable pendingAdhan=()->play(adhanUri,false);
 
     @Override public int onStartCommand(Intent intent,int flags,int startId) {
+        if(intent==null) { stopSelf(); return START_NOT_STICKY; }
         createChannel();
         Notification.Builder nb=Build.VERSION.SDK_INT>=26
                 ? new Notification.Builder(this,"noor_audio")
@@ -30,9 +35,10 @@ public class PrayerAudioService extends Service {
         startForeground(NOTIFICATION_ID,nb.build());
 
         getSharedPreferences("settings",MODE_PRIVATE).edit().putBoolean("audio_active",true).apply();
-        String q=intent==null?null:intent.getStringExtra("quran_uri");
-        String a=intent==null?null:intent.getStringExtra("adhan_uri");
+        String q=intent.getStringExtra("quran_uri");
+        String a=intent.getStringExtra("adhan_uri");
         adhanUri=a==null?null:Uri.parse(a);
+        prayerAtMillis=intent.getLongExtra("prayer_at_millis",0L);
         Uri quranUri=q==null?null:Uri.parse(q);
         if(quranUri!=null) play(quranUri,true); else play(adhanUri,false);
         return START_NOT_STICKY;
@@ -45,34 +51,53 @@ public class PrayerAudioService extends Service {
         }
     }
 
+    private void continueToAdhan() {
+        if(adhanUri==null) { finishPlayback(); return; }
+        long wait=Math.max(0L,prayerAtMillis-System.currentTimeMillis());
+        handler.removeCallbacks(pendingAdhan);
+        if(wait>0L) handler.postDelayed(pendingAdhan,wait);
+        else play(adhanUri,false);
+    }
+
     private void play(Uri uri,boolean quran) {
         releasePlayer();
-        if(uri==null) { stopForeground(true); stopSelf(); return; }
+        if(uri==null) { finishPlayback(); return; }
         playingQuran=quran;
         try {
             player=new MediaPlayer();
             player.setDataSource(this,uri);
             player.setOnPreparedListener(mp->mp.start());
             player.setOnCompletionListener(mp->{
-                if(playingQuran && adhanUri!=null) play(adhanUri,false);
-                else { releasePlayer(); stopForeground(true); stopSelf(); }
+                if(playingQuran) continueToAdhan();
+                else finishPlayback();
             });
             player.setOnErrorListener((mp,what,extra)->{
-                if(playingQuran && adhanUri!=null) play(adhanUri,false);
-                else { releasePlayer(); stopForeground(true); stopSelf(); }
+                if(playingQuran) continueToAdhan();
+                else finishPlayback();
                 return true;
             });
             player.prepareAsync();
         } catch(Exception e) {
             releasePlayer();
-            if(quran && adhanUri!=null) play(adhanUri,false);
-            else { stopForeground(true); stopSelf(); }
+            if(quran) continueToAdhan();
+            else finishPlayback();
         }
     }
 
+    private void finishPlayback() {
+        handler.removeCallbacks(pendingAdhan);
+        releasePlayer();
+        stopForeground(true);
+        stopSelf();
+    }
     private void releasePlayer() {
         if(player!=null) { try{player.reset();}catch(Exception ignored){} try{player.release();}catch(Exception ignored){} player=null; }
     }
-    @Override public void onDestroy(){releasePlayer();getSharedPreferences("settings",MODE_PRIVATE).edit().putBoolean("audio_active",false).apply();super.onDestroy();}
+    @Override public void onDestroy(){
+        handler.removeCallbacks(pendingAdhan);
+        releasePlayer();
+        getSharedPreferences("settings",MODE_PRIVATE).edit().putBoolean("audio_active",false).apply();
+        super.onDestroy();
+    }
     @Override public IBinder onBind(Intent intent){return null;}
 }
