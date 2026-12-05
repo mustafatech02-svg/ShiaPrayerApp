@@ -88,6 +88,7 @@ public class PrayerAudioService extends Service {
     private void speakText(String text) {
         stage=STAGE_SINGLE;
         textToSpeech=new TextToSpeech(this,status->{
+            if(textToSpeech==null) return;
             if(status!=TextToSpeech.SUCCESS) { finishPlayback(); return; }
             int language=textToSpeech.setLanguage(new Locale("ar"));
             if(language==TextToSpeech.LANG_MISSING_DATA || language==TextToSpeech.LANG_NOT_SUPPORTED) {
