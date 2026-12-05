@@ -15,6 +15,7 @@
         android:allowBackup="false"
         android:supportsRtl="true">
         <activity android:name=".QuranReaderActivity" android:exported="false"/>
+        <activity android:name=".ReligiousLibraryActivity" android:exported="false"/>
         <activity android:name=".NoorWisdomActivity" android:exported="false"/>
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
