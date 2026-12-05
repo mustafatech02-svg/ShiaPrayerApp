@@ -120,7 +120,7 @@ public class MainActivity extends Activity {
         addSpace(root,8);
         Button advanced=button("⚙ الإعدادات المتقدمة");advanced.setOnClickListener(v->advancedSettingsDialog());root.addView(advanced);
         addSpace(root,14);TextView footer=text("طريق المؤمن • تقبّل الله طاعاتكم",12,0xFF87948B);footer.setGravity(Gravity.CENTER);root.addView(footer);
-        setContentView(scroll);clockHandler.post(clockTick);
+        setContentView(scroll);clockHandler.removeCallbacks(clockTick);clockHandler.post(clockTick);
     }
     private void advancedSettingsDialog(){
         String[] options={"ضبط أوقات الصلاة يدوياً","إعداد القرآن قبل الأذان","اختيار صوت القرآن","اختيار صوت الأذان","التذكير الصوتي بالصلاة على محمد وآل محمد","إدارة المكتبة الدينية","تخصيص تلاوة لكل صلاة"};
