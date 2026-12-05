@@ -267,23 +267,55 @@ public class MainActivity extends Activity {
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         intent.setType("audio/*");
         intent.addCategory(Intent.CATEGORY_OPENABLE);
+        if(code==PICK_QURAN || code==PICK_ADHAN) intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true);
         startActivityForResult(intent, code);
     }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
-        Uri uri = data.getData();
-        try { getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch(Exception ignored) {}
-        if (requestCode == PICK_QURAN) {
-            quranUri = uri; prefs.edit().putString("quran_uri", uri.toString()).apply();
-        } else if (requestCode == PICK_ADHAN) {
-            adhanUri = uri; prefs.edit().putString("adhan_uri", uri.toString()).apply();
-        } else if (requestCode == PICK_SALAWAT) {
-            salawatUri = uri; prefs.edit().putString("salawat_uri", uri.toString()).apply();
-            Toast.makeText(this, "تم اختيار صوت التذكير", Toast.LENGTH_SHORT).show();
+        if (resultCode != RESULT_OK || data == null) return;
+        if(requestCode==PICK_QURAN || requestCode==PICK_ADHAN) {
+            java.util.LinkedHashSet<String> library=new java.util.LinkedHashSet<>(prefs.getStringSet(requestCode==PICK_QURAN?"quran_library":"adhan_library",new java.util.LinkedHashSet<>()));
+            if(data.getClipData()!=null) {
+                for(int i=0;i<data.getClipData().getItemCount();i++) {
+                    Uri item=data.getClipData().getItemAt(i).getUri();
+                    if(item!=null) { keepUriPermission(item); library.add(item.toString()); }
+                }
+            } else if(data.getData()!=null) {
+                Uri item=data.getData(); keepUriPermission(item); library.add(item.toString());
+            }
+            prefs.edit().putStringSet(requestCode==PICK_QURAN?"quran_library":"adhan_library",library).apply();
+            chooseAudioFromLibrary(requestCode);
+            return;
+        }
+        if(data.getData()==null)return;
+        Uri uri=data.getData(); keepUriPermission(uri);
+        if(requestCode==PICK_SALAWAT) {
+            salawatUri=uri; prefs.edit().putString("salawat_uri",uri.toString()).apply();
+            Toast.makeText(this,"تم اختيار صوت التذكير",Toast.LENGTH_SHORT).show();
         }
         refreshLabels();
+    }
+
+    private void keepUriPermission(Uri uri) {
+        try { getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch(Exception ignored) {}
+    }
+
+    private void chooseAudioFromLibrary(int requestCode) {
+        boolean quran=requestCode==PICK_QURAN;
+        java.util.Set<String> stored=prefs.getStringSet(quran?"quran_library":"adhan_library",new java.util.LinkedHashSet<>());
+        java.util.ArrayList<String> values=new java.util.ArrayList<>(stored);
+        if(values.isEmpty()) { Toast.makeText(this,"لم تتم إضافة ملفات صوتية",Toast.LENGTH_SHORT).show(); return; }
+        String[] labels=new String[values.size()];
+        for(int i=0;i<values.size();i++) labels[i]=fileLabel(Uri.parse(values.get(i)),"ملف صوتي "+(i+1));
+        new AlertDialog.Builder(this).setTitle(quran?"اختر تلاوة القرآن":"اختر صوت الأذان")
+            .setItems(labels,(d,which)->{
+                Uri selected=Uri.parse(values.get(which));
+                if(quran) { quranUri=selected; prefs.edit().putString("quran_uri",selected.toString()).apply(); }
+                else { adhanUri=selected; prefs.edit().putString("adhan_uri",selected.toString()).apply(); }
+                refreshLabels();
+                Toast.makeText(this,"تم تحديد الصوت الافتراضي",Toast.LENGTH_SHORT).show();
+            }).setNegativeButton("إغلاق",null).show();
     }
 
     private void refreshLabels() {
