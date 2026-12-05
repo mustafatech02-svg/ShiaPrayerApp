@@ -29,6 +29,7 @@ public final class PrayerAlarmScheduler {
             if(p.getBoolean("use_location_calc",false) && p.contains("latitude") && p.contains("longitude")) {
                 Map<String,String> next=PrayerTimesCalculator.calculate(tomorrow,
                     p.getFloat("latitude",0),p.getFloat("longitude",0),18.0,4.0,14.0);
+                next=PrayerTimesCalculator.applyOffsets(next,p);
                 if(next.get(key)!=null) nextTime=next.get(key);
             }
         } catch(Exception ignored) {}
