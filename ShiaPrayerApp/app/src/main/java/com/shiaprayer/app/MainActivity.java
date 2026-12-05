@@ -89,7 +89,7 @@ public class MainActivity extends Activity {
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(92),dp(76));lp.setMargins(0,0,dp(8),0);row.addView(tile,lp);tile.setOnClickListener(v->editPrayerTimes());}
         hs.addView(row); prayersCard.addView(hs);
         TextView caution=text("الحساب الفلكي تقريبي وليس جدولاً رسمياً لمكتب السيد السيستاني.",11,0xFF9B702E);prayersCard.addView(caution);
-        Button loc=button("⌖  حساب تقريبي من موقعي");loc.setOnClickListener(v->calculateFromLocation());prayersCard.addView(loc);root.addView(prayersCard);
+        Button loc=button("⌖  حساب تقريبي من موقعي");loc.setOnClickListener(v->calculateFromLocation());prayersCard.addView(loc);Button city=button("اختيار المدينة يدوياً");city.setOnClickListener(v->chooseCityDialog());prayersCard.addView(city);root.addView(prayersCard);
         addSpace(root,14);
         LinearLayout quick=card();quick.setOrientation(1);TextView qt=text("خدمات طريق المؤمن",19,0xFF155B45);qt.setTypeface(null,1);quick.addView(qt);
         LinearLayout r1=new LinearLayout(this);Button q=button("القرآن الكريم");q.setOnClickListener(v->startActivity(new Intent(this,QuranReaderActivity.class)));
@@ -208,6 +208,19 @@ public class MainActivity extends Activity {
                 checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 202);
         }
+    }
+
+    private void chooseCityDialog(){
+        String[] names={"البصرة","بغداد","النجف الأشرف","كربلاء المقدسة","الكاظمية","الناصرية","العمارة","أربيل","الموصل"};
+        double[][] coords={{30.5085,47.7804},{33.3152,44.3661},{32.0259,44.3358},{32.6160,44.0249},{33.3800,44.3400},{31.0570,46.2570},{31.8350,47.1440},{36.1900,44.0090},{36.3400,43.1300}};
+        new AlertDialog.Builder(this).setTitle("اختر مدينتك").setItems(names,(d,which)->{
+            double lat=coords[which][0],lon=coords[which][1];
+            prefs.edit().putFloat("latitude",(float)lat).putFloat("longitude",(float)lon).putBoolean("use_location_calc",true).apply();
+            Map<String,String> result=PrayerTimesCalculator.calculate(java.time.LocalDate.now(),lat,lon,16.0,4.0,14.0);
+            SharedPreferences.Editor e=prefs.edit();for(String key:new String[]{"fajr","dhuhr","asr","maghrib","isha"})e.putString(key,result.get(key));e.apply();
+            buildUi();
+            Toast.makeText(this,"تم حساب أوقات تقريبية لمدينة "+names[which]+". راجع التقويم الرسمي لمكتب السيد السيستاني.",Toast.LENGTH_LONG).show();
+        }).setNegativeButton("إلغاء",null).show();
     }
 
     private void calculateFromLocation() {
