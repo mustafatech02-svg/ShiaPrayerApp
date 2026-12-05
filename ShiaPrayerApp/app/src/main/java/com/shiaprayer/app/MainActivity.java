@@ -168,7 +168,7 @@ public class MainActivity extends Activity {
     private void editPrayerTimes(){
         LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(dp(16),0,dp(16),0);
         for(int i=0;i<6;i++){LinearLayout r=new LinearLayout(this);r.setGravity(Gravity.CENTER_VERTICAL);TextView n=text(prayers[i],14,0xFF155B45);r.addView(n,new LinearLayout.LayoutParams(0,dp(48),1));EditText e=new EditText(this);e.setSingleLine(true);e.setHint("HH:MM");e.setInputType(android.text.InputType.TYPE_CLASS_DATETIME|android.text.InputType.TYPE_DATETIME_VARIATION_TIME);e.setText(prefs.getString(keys[i],""));times[i]=e;r.addView(e,new LinearLayout.LayoutParams(dp(110),dp(48)));box.addView(r);}
-        new AlertDialog.Builder(this).setTitle("مواقيت الصلاة").setView(box).setPositiveButton("حفظ",(d,w)->{SharedPreferences.Editor e=prefs.edit();for(int i=0;i<6;i++){String v=times[i].getText().toString().trim();if(!v.matches("([01]?\\d|2[0-3]):[0-5]\\d")){times[i].setError("اكتب HH:MM");return;}e.putString(keys[i],v);}e.apply();buildUi();}).setNegativeButton("إلغاء",null).show();
+        new AlertDialog.Builder(this).setTitle("مواقيت الصلاة").setView(box).setPositiveButton("حفظ",(d,w)->{SharedPreferences.Editor e=prefs.edit();for(int i=0;i<6;i++){String v=times[i].getText().toString().trim();if(!v.matches("([01]?\\d|2[0-3]):[0-5]\\d")){times[i].setError("اكتب HH:MM");return;}e.putString(keys[i],v);}e.putBoolean("use_location_calc",false);e.apply();buildUi();}).setNegativeButton("إلغاء",null).show();
     }
     private void tasbihDialog(){LinearLayout box=new LinearLayout(this);box.setOrientation(1);TextView count=text("عداد التسبيح: "+tasbihCount,22,0xFF155B45);box.addView(count);Button plus=button("تسجيل تسبيحة");plus.setOnClickListener(v->{tasbihCount=(tasbihCount+1)%100;prefs.edit().putInt("tasbih_count",tasbihCount).apply();count.setText("عداد التسبيح: "+tasbihCount);});box.addView(plus);new AlertDialog.Builder(this).setTitle("تسبيح الزهراء عليها السلام").setMessage("الله أكبر 34 • الحمد لله 33 • سبحان الله 33").setView(box).setPositiveButton("إغلاق",null).setNeutralButton("تصفير",(d,w)->{tasbihCount=0;prefs.edit().putInt("tasbih_count",0).apply();}).show();}
     private void audioDialog(boolean adhan){Uri u=adhan?adhanUri:quranUri;String name=adhan?"الأذان":"القرآن";new AlertDialog.Builder(this).setTitle("صوت "+name).setMessage(u==null?"لم تختر ملفاً بعد":fileLabel(u,"ملف صوتي")).setPositiveButton("اختيار ملف",(d,w)->pickFile(adhan?PICK_ADHAN:PICK_QURAN)).setNeutralButton("تجربة",(d,w)->toggleAudio(u,name)).setNegativeButton("إغلاق",null).show();}
@@ -227,7 +227,7 @@ public class MainActivity extends Activity {
                 Toast.makeText(this,"لم يصل موقع GPS بعد. فعّل الموقع وحاول مرة أخرى خارج المبنى.",Toast.LENGTH_LONG).show();
                 return;
             }
-            prefs.edit().putFloat("latitude",(float)best.getLatitude()).putFloat("longitude",(float)best.getLongitude()).apply();
+            prefs.edit().putFloat("latitude",(float)best.getLatitude()).putFloat("longitude",(float)best.getLongitude()).putBoolean("use_location_calc",true).apply();
             Map<String,String> result=PrayerTimesCalculator.calculate(java.time.LocalDate.now(),
                     best.getLatitude(),best.getLongitude(),16.0,4.0,14.0);
             android.content.SharedPreferences.Editor saved=prefs.edit();
