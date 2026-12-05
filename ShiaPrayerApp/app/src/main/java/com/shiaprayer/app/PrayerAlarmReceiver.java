@@ -74,8 +74,13 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
             String doneDate=prefs.getString("adhan_done_date","");
             String today=java.time.LocalDate.now().toString();
             boolean alreadyPlayed=doneKey.equals(intent.getStringExtra("key")) && today.equals(doneDate);
-            if (adhan!=null && !alreadyPlayed && !(quranSelected && pipelineActive)) {
-                Intent audio=new Intent(context,PrayerAudioService.class).putExtra("adhan_uri",adhan);
+            if (adhan!=null && !alreadyPlayed) {
+                Intent audio=new Intent(context,PrayerAudioService.class);
+                if(quranSelected && pipelineActive) {
+                    audio.putExtra("start_adhan_now",true);
+                } else {
+                    audio.putExtra("adhan_uri",adhan);
+                }
                 if (Build.VERSION.SDK_INT>=26) context.startForegroundService(audio); else context.startService(audio);
             }
         }
