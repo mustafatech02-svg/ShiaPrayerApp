@@ -16,6 +16,9 @@ public class PrayerBootReceiver extends BroadcastReceiver {
             !Intent.ACTION_TIMEZONE_CHANGED.equals(action) &&
             !Intent.ACTION_DATE_CHANGED.equals(action)) return;
         SharedPreferences p=context.getSharedPreferences("settings",Context.MODE_PRIVATE);
+        if(Intent.ACTION_BOOT_COMPLETED.equals(action) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
+            p.edit().putBoolean("audio_active",false).putBoolean("quran_pipeline_active",false).apply();
+        }
         String[] keys={"fajr","dhuhr","asr","maghrib","isha"};
         Map<String,String> times=new HashMap<>();
         if(p.getBoolean("use_location_calc",false) && p.contains("latitude") && p.contains("longitude")) {
