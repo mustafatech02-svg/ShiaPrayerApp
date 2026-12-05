@@ -229,6 +229,7 @@ public class MainActivity extends Activity {
             prefs.edit().putFloat("latitude",(float)lat).putFloat("longitude",(float)lon).putBoolean("use_location_calc",true).apply();
             Map<String,String> result=PrayerTimesCalculator.calculate(java.time.LocalDate.now(),lat,lon,16.0,4.0,14.0);
             SharedPreferences.Editor e=prefs.edit();for(String key:new String[]{"fajr","dhuhr","asr","maghrib","isha"})e.putString(key,result.get(key));e.apply();
+            if(prefs.getBoolean("schedule_active",false))refreshActiveSchedule();
             buildUi();
             Toast.makeText(this,"تم حساب أوقات تقريبية لمدينة "+names[which]+". راجع التقويم الرسمي لمكتب السيد السيستاني.",Toast.LENGTH_LONG).show();
         }).setNegativeButton("إلغاء",null).show();
@@ -257,6 +258,7 @@ public class MainActivity extends Activity {
             android.content.SharedPreferences.Editor saved=prefs.edit();
             for(int i=0;i<keys.length;i++) saved.putString(keys[i],result.get(keys[i]));
             saved.apply();
+            if(prefs.getBoolean("schedule_active",false))refreshActiveSchedule();
             Toast.makeText(this,"حُسبت أوقات تقريبية. طابقها مع التقويم المحلي لمكتب السيد السيستاني.",Toast.LENGTH_LONG).show();
             buildUi();
             Toast.makeText(this,"تم حساب المواقيت لموقعك",Toast.LENGTH_SHORT).show();
