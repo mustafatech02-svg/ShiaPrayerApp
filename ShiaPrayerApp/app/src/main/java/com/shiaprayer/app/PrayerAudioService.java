@@ -66,15 +66,17 @@ public class PrayerAudioService extends Service {
         releasePlayer();
         if(uri==null) { finishPlayback(); return; }
         playingQuran=quran;
-        if(!quran && prayerKey!=null && prayerAtMillis>0L) {
-            String prayerDate=java.time.Instant.ofEpochMilli(prayerAtMillis).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString();
-            getSharedPreferences("settings",MODE_PRIVATE).edit()
-                .putString("adhan_done_key",prayerKey).putString("adhan_done_date",prayerDate).apply();
-        }
         try {
             player=new MediaPlayer();
             player.setDataSource(this,uri);
-            player.setOnPreparedListener(mp->mp.start());
+            player.setOnPreparedListener(mp->{
+                mp.start();
+                if(!quran && prayerKey!=null && prayerAtMillis>0L) {
+                    String prayerDate=java.time.Instant.ofEpochMilli(prayerAtMillis).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString();
+                    getSharedPreferences("settings",MODE_PRIVATE).edit()
+                        .putString("adhan_done_key",prayerKey).putString("adhan_done_date",prayerDate).apply();
+                }
+            });
             player.setOnCompletionListener(mp->{
                 if(playingQuran) continueToAdhan();
                 else finishPlayback();
