@@ -81,6 +81,7 @@ public class PrayerAudioService extends Service {
     }
 
     private void play(Uri uri,int nextStage) {
+        if(nextStage!=STAGE_QURAN) handler.removeCallbacks(segmentStop);
         releasePlayer();
         if(uri==null) { finishPlayback(); return; }
         stage=nextStage;
