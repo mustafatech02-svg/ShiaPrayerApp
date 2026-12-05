@@ -9,8 +9,12 @@ import java.util.Map;
 
 public class PrayerBootReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context context, Intent intent) {
-        if (!Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction()) &&
-            !Intent.ACTION_MY_PACKAGE_REPLACED.equals(intent.getAction())) return;
+        String action=intent.getAction();
+        if (!Intent.ACTION_BOOT_COMPLETED.equals(action) &&
+            !Intent.ACTION_MY_PACKAGE_REPLACED.equals(action) &&
+            !Intent.ACTION_TIME_CHANGED.equals(action) &&
+            !Intent.ACTION_TIMEZONE_CHANGED.equals(action) &&
+            !Intent.ACTION_DATE_CHANGED.equals(action)) return;
         SharedPreferences p=context.getSharedPreferences("settings",Context.MODE_PRIVATE);
         String[] keys={"fajr","dhuhr","asr","maghrib","isha"};
         Map<String,String> times=new HashMap<>();
