@@ -126,7 +126,7 @@ public class MainActivity extends Activity {
         setContentView(scroll);clockHandler.removeCallbacks(clockTick);clockHandler.post(clockTick);PrayerTimesWidgetProvider.updateAll(this);
     }
     private void advancedSettingsDialog(){
-        String[] options={"ضبط أوقات الصلاة يدوياً","إعداد القرآن قبل الأذان","اختيار صوت القرآن","اختيار صوت الأذان","التذكير الصوتي بالصلاة على محمد وآل محمد","إدارة المكتبة الدينية","تخصيص تلاوة لكل صلاة","واجهة مواقيت الصلاة على الشاشة","اختيار ملف الاستعاذة والبسملة","اختيار ملف صدق الله العلي العظيم","إيقاف ملف الاستعاذة والبسملة","إيقاف ملف صدق الله العلي العظيم"};
+        String[] options={"ضبط أوقات الصلاة يدوياً","إعداد القرآن قبل الأذان","اختيار صوت القرآن","اختيار صوت الأذان","التذكير الصوتي بالصلاة على محمد وآل محمد","إدارة المكتبة الدينية","تخصيص تلاوة لكل صلاة","واجهة مواقيت الصلاة على الشاشة","اختيار ملف الاستعاذة والبسملة","اختيار ملف صدق الله العلي العظيم","إيقاف ملف الاستعاذة والبسملة","إيقاف ملف صدق الله العلي العظيم","إعداد تشغيل الصوت بالخلفية"};
         new AlertDialog.Builder(this).setTitle("الإعدادات المتقدمة").setItems(options,(d,which)->{
             switch(which){
                 case 0: editPrayerTimes(); break;
@@ -141,6 +141,7 @@ public class MainActivity extends Activity {
                 case 9: pickFile(PICK_CLOSING); break;
                 case 10: prefs.edit().remove("quran_intro_uri").apply();Toast.makeText(this,"تم إيقاف ملف الاستعاذة والبسملة",Toast.LENGTH_SHORT).show();break;
                 case 11: prefs.edit().remove("quran_closing_uri").apply();Toast.makeText(this,"تم إيقاف ملف صدق الله العلي العظيم",Toast.LENGTH_SHORT).show();break;
+                case 12: new AlertDialog.Builder(this).setTitle("السماح بالتشغيل بالخلفية").setMessage("حتى تستمر تلاوة القرآن والأذان عند إغلاق الشاشة، افتح معلومات التطبيق من إعدادات الهاتف، ثم البطارية، واختر «غير مقيّد» أو «السماح بالنشاط في الخلفية» إذا كان الخيار متاحاً. أبقِ إشعارات التطبيق والتنبيهات الدقيقة مفعّلة. تختلف أسماء الخيارات حسب نوع الهاتف، وقد تقيّد بعض الأجهزة التشغيل رغم ذلك.").setPositiveButton("حسناً",null).show();break;
             }
         }).setNegativeButton("إغلاق",null).show();
     }
