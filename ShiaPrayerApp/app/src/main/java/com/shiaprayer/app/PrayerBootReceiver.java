@@ -21,6 +21,9 @@ public class PrayerBootReceiver extends BroadcastReceiver {
         if(p.getBoolean("use_location_calc",false) && p.contains("latitude") && p.contains("longitude")) {
             times.putAll(PrayerTimesCalculator.calculate(java.time.LocalDate.now(),
                 p.getFloat("latitude",0),p.getFloat("longitude",0),16.0,4.0,14.0));
+            SharedPreferences.Editor editor=p.edit();
+            for(String key:keys) editor.putString(key,times.get(key));
+            editor.apply();
         } else {
             for(String key:keys) times.put(key,p.getString(key,""));
         }
