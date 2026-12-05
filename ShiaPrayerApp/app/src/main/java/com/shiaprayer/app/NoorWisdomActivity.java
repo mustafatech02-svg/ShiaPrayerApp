@@ -17,7 +17,7 @@ public class NoorWisdomActivity extends Activity {
         super.onCreate(state);
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
-        scroll.setBackgroundColor(0xFFF2F5F1);
+        scroll.setBackgroundColor(0xFFF1F7FC);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
@@ -28,15 +28,15 @@ public class NoorWisdomActivity extends Activity {
         hero.setOrientation(LinearLayout.VERTICAL);
         hero.setPadding(dp(20), dp(22), dp(20), dp(22));
         GradientDrawable hb = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xFF073D32, 0xFF176B52});
+                new int[]{0xFF164A78, 0xFF347FB5});
         hb.setCornerRadius(dp(24));
         hero.setBackground(hb);
-        TextView eyebrow = label("مساحة للروح والعقل", 12, 0xFFE7D3A2);
+        TextView eyebrow = label("مساحة للروح والعقل", 12, 0xFFEAF5FF);
         hero.addView(eyebrow);
-        TextView title = label("من نور الحكمة", 27, 0xFFFFD98A);
+        TextView title = label("من نور الحكمة", 27, 0xFFFFFFFF);
         title.setTypeface(null, Typeface.BOLD);
         hero.addView(title);
-        hero.addView(label("كلمات نتأملها، وأدب نقرأه، ومعانٍ نعيشها", 13, 0xFFF1F5EF));
+        hero.addView(label("كلمات نتأملها، وأدب نقرأه، ومعانٍ نعيشها", 13, 0xFFEAF5FF));
         root.addView(hero);
 
         gap(root, 16);
@@ -48,14 +48,14 @@ public class NoorWisdomActivity extends Activity {
         gap(root, 10);
         section(root, "نفحات أدبية", "خواطر وأبيات أصلية للتأمل، وليست روايات ولا تُنسب إلى أهل البيت عليهم السلام.");
         LinearLayout poem = card();
-        poem.addView(label("على درب النور", 18, 0xFF155B45, true));
+        poem.addView(label("على درب النور", 18, 0xFF245F8F, true));
         poem.addView(label("إذا ضاقَ الطريقُ فكنْ رجاءً\nوإن طالَ المسيرُ فكنْ يقينَا\nوازرعْ في القلوبِ ضياءَ خيرٍ\nتجدْ أثرَ المحبّةِ ياسمينَا", 17, 0xFF39483F));
         poem.addView(label("نص أدبي أصلي أُعدّ لقسم طريق المؤمن.", 11, 0xFF8B958D));
         root.addView(poem);
 
         gap(root, 10);
         LinearLayout note = card();
-        note.addView(label("منهج التوثيق", 16, 0xFF155B45, true));
+        note.addView(label("منهج التوثيق", 16, 0xFF245F8F, true));
         note.addView(label("كل نص منقول سيُعرض مع اسم الكتاب والباب أو رقم الحكمة والطبعة متى توفرت. وكتاب نهج البلاغة مصدر أدبي وتراثي مهم، لكن ورود النص فيه وحده لا يعني أن كل نص فيه صحيح السند وفق اصطلاح علم الرجال. لن نضع وسم «صحيح» إلا بعد تحقق مستقل من السند والمصدر.", 13, 0xFF66736A));
         root.addView(note);
 
@@ -67,7 +67,7 @@ public class NoorWisdomActivity extends Activity {
     }
 
     private void section(LinearLayout root, String title, String subtitle) {
-        TextView t = label(title, 20, 0xFF155B45, true);
+        TextView t = label(title, 20, 0xFF245F8F, true);
         root.addView(t);
         TextView s = label(subtitle, 12, 0xFF7A877E);
         root.addView(s);
@@ -76,7 +76,7 @@ public class NoorWisdomActivity extends Activity {
 
     private void wisdom(LinearLayout root, String quote, String source) {
         LinearLayout c = card();
-        c.addView(label("«" + quote + "»", 17, 0xFF9A702B, true));
+        c.addView(label("«" + quote + "»", 17, 0xFF397BAE, true));
         TextView src = label(source, 11, 0xFF7D8980);
         src.setPadding(0, dp(8), 0, 0);
         c.addView(src);
@@ -91,7 +91,7 @@ public class NoorWisdomActivity extends Activity {
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(0xFFFFFFFF);
         bg.setCornerRadius(dp(19));
-        bg.setStroke(dp(1), 0xFFE3EAE2);
+        bg.setStroke(dp(1), 0xFFD8E8F4);
         c.setBackground(bg);
         c.setElevation(dp(1));
         return c;
