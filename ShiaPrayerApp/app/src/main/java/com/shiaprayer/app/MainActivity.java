@@ -63,66 +63,66 @@ public class MainActivity extends Activity {
     private Uri uriOrNull(String s) { try { return s == null ? null : Uri.parse(s); } catch(Exception e){ return null; } }
 
     private void buildUi() {
-        ScrollView scroll=new ScrollView(this); scroll.setFillViewport(true); scroll.setBackgroundColor(0xFFF2F5F1);
+        ScrollView scroll=new ScrollView(this); scroll.setFillViewport(true); scroll.setBackgroundColor(0xFFF1F7FC);
         LinearLayout root=new LinearLayout(this); root.setOrientation(1); root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL); root.setPadding(dp(16),dp(16),dp(16),dp(28)); scroll.addView(root);
         LinearLayout hero=new LinearLayout(this); hero.setGravity(Gravity.CENTER_VERTICAL); hero.setPadding(dp(18),dp(18),dp(18),dp(18));
-        android.graphics.drawable.GradientDrawable hb=new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,new int[]{0xFF063D31,0xFF17694F}); hb.setCornerRadius(dp(24)); hero.setBackground(hb);
+        android.graphics.drawable.GradientDrawable hb=new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,new int[]{0xFF164A78,0xFF347FB5}); hb.setCornerRadius(dp(24)); hero.setBackground(hb);
         ImageView logo=new ImageView(this); logo.setImageResource(R.drawable.noor_logo); logo.setScaleType(ImageView.ScaleType.FIT_CENTER); hero.addView(logo,new LinearLayout.LayoutParams(dp(82),dp(82)));
         LinearLayout brand=new LinearLayout(this); brand.setOrientation(1); brand.setPadding(dp(12),0,0,0);
-        TextView name=text("طريق المؤمن",28,0xFFFFD98A); name.setTypeface(null,1); brand.addView(name);
-        brand.addView(text("رفيقك اليومي للصلاة والقرآن والذكر",12,0xFFE9F1EA)); hero.addView(brand,new LinearLayout.LayoutParams(0,-2,1)); root.addView(hero);
+        TextView name=text("طريق المؤمن",28,0xFFFFFFFF); name.setTypeface(null,1); brand.addView(name);
+        brand.addView(text("رفيقك اليومي للصلاة والقرآن والذكر",12,0xFFEAF5FF)); hero.addView(brand,new LinearLayout.LayoutParams(0,-2,1)); root.addView(hero);
         addSpace(root,14);
         LinearLayout date=card(); date.setOrientation(1);
-        date.addView(text("السلام عليك يا صاحب الزمان",16,0xFF155B45));
-        date.addView(text(java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEEE، d MMMM yyyy",new java.util.Locale("ar")))+"  •  "+java.time.chrono.HijrahDate.now().format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy",new java.util.Locale("ar"))),12,0xFF78877E));
-        date.addView(text("قد يختلف التاريخ الهجري حسب ثبوت الهلال والإعلان الشرعي.",10,0xFF89958D));
-        clockView=text("",25,0xFF155B45); clockView.setTypeface(null,1); date.addView(clockView); root.addView(date);
+        date.addView(text("السلام عليك يا صاحب الزمان",16,0xFF245F8F));
+        date.addView(text(java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEEE، d MMMM yyyy",new java.util.Locale("ar")))+"  •  "+java.time.chrono.HijrahDate.now().format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy",new java.util.Locale("ar"))),12,0xFF70879A));
+        date.addView(text("قد يختلف التاريخ الهجري حسب ثبوت الهلال والإعلان الشرعي.",10,0xFF8499AA));
+        clockView=text("",25,0xFF245F8F); clockView.setTypeface(null,1); date.addView(clockView); root.addView(date);
         addSpace(root,14);
         LinearLayout prayersCard=card(); prayersCard.setOrientation(1);
         LinearLayout titleRow=new LinearLayout(this); titleRow.setGravity(Gravity.CENTER_VERTICAL);
-        TextView pt=text("مواقيت الصلاة",20,0xFF155B45); pt.setTypeface(null,1); titleRow.addView(pt,new LinearLayout.LayoutParams(0,-2,1));
-        TextView edit=text("تعديل الأوقات ✎",12,0xFFAD792B); edit.setOnClickListener(v->editPrayerTimes()); titleRow.addView(edit); prayersCard.addView(titleRow);
-        prayersCard.addView(text("المواقيت المحفوظة على جهازك",12,0xFF89958D));
+        TextView pt=text("مواقيت الصلاة",20,0xFF245F8F); pt.setTypeface(null,1); titleRow.addView(pt,new LinearLayout.LayoutParams(0,-2,1));
+        TextView edit=text("تعديل الأوقات ✎",12,0xFF4A91C5); edit.setOnClickListener(v->editPrayerTimes()); titleRow.addView(edit); prayersCard.addView(titleRow);
+        prayersCard.addView(text("المواقيت المحفوظة على جهازك",12,0xFF8499AA));
         HorizontalScrollView hs=new HorizontalScrollView(this); hs.setHorizontalScrollBarEnabled(false); LinearLayout row=new LinearLayout(this);
         for(int i=0;i<6;i++){ LinearLayout tile=new LinearLayout(this); tile.setOrientation(1); tile.setGravity(Gravity.CENTER); tile.setPadding(dp(10),dp(10),dp(10),dp(10));
-            android.graphics.drawable.GradientDrawable tb=new android.graphics.drawable.GradientDrawable(); tb.setColor(0xFFF4F8F3);tb.setCornerRadius(dp(15));tb.setStroke(dp(1),0xFFE0E9E0);tile.setBackground(tb);
-            TextView pn=text(prayers[i],13,0xFF64746A);pn.setGravity(Gravity.CENTER);tile.addView(pn);
-            TextView tm=text(prefs.getString(keys[i],"—").isEmpty()?"—":prefs.getString(keys[i],"—"),18,0xFF155B45);tm.setTypeface(null,1);tm.setGravity(Gravity.CENTER);tile.addView(tm);
+            android.graphics.drawable.GradientDrawable tb=new android.graphics.drawable.GradientDrawable(); tb.setColor(0xFFF3F9FE);tb.setCornerRadius(dp(15));tb.setStroke(dp(1),0xFFD8E8F4);tile.setBackground(tb);
+            TextView pn=text(prayers[i],13,0xFF637D91);pn.setGravity(Gravity.CENTER);tile.addView(pn);
+            TextView tm=text(prefs.getString(keys[i],"—").isEmpty()?"—":prefs.getString(keys[i],"—"),18,0xFF245F8F);tm.setTypeface(null,1);tm.setGravity(Gravity.CENTER);tile.addView(tm);
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(92),dp(76));lp.setMargins(0,0,dp(8),0);row.addView(tile,lp);tile.setOnClickListener(v->editPrayerTimes());}
         hs.addView(row); prayersCard.addView(hs);
-        TextView caution=text("الحساب الفلكي تقريبي وليس جدولاً رسمياً لمكتب السيد السيستاني.",11,0xFF9B702E);prayersCard.addView(caution);
+        TextView caution=text("الحساب الفلكي تقريبي وليس جدولاً رسمياً لمكتب السيد السيستاني.",11,0xFF397BAE);prayersCard.addView(caution);
         Button loc=button("⌖  حساب تقريبي من موقعي");loc.setOnClickListener(v->calculateFromLocation());prayersCard.addView(loc);Button city=button("اختيار المدينة يدوياً");city.setOnClickListener(v->chooseCityDialog());prayersCard.addView(city);root.addView(prayersCard);
         addSpace(root,14);
-        LinearLayout quick=card();quick.setOrientation(1);TextView qt=text("خدمات طريق المؤمن",19,0xFF155B45);qt.setTypeface(null,1);quick.addView(qt);
+        LinearLayout quick=card();quick.setOrientation(1);TextView qt=text("خدمات طريق المؤمن",19,0xFF245F8F);qt.setTypeface(null,1);quick.addView(qt);
         LinearLayout r1=new LinearLayout(this);Button q=button("القرآن الكريم");q.setOnClickListener(v->startActivity(new Intent(this,QuranReaderActivity.class)));
         Button tas=button("تسبيح الزهراء");tas.setOnClickListener(v->tasbihDialog());r1.addView(q,new LinearLayout.LayoutParams(0,dp(52),1));r1.addView(tas,new LinearLayout.LayoutParams(0,dp(52),1));quick.addView(r1);
         LinearLayout r2=new LinearLayout(this);Button aq=button("صوت القرآن");aq.setOnClickListener(v->audioDialog(false));Button aa=button("صوت الأذان");aa.setOnClickListener(v->audioDialog(true));r2.addView(aq,new LinearLayout.LayoutParams(0,dp(52),1));r2.addView(aa,new LinearLayout.LayoutParams(0,dp(52),1));quick.addView(r2);root.addView(quick);
         addSpace(root,14);
-        LinearLayout dhikr=card();dhikr.setOrientation(1);TextView dt=text("الذكر والتذكير",19,0xFF155B45);dt.setTypeface(null,1);dhikr.addView(dt);
-        TextView sal=text("اللهم صلِّ على محمد وآل محمد",21,0xFFB27C2B);sal.setGravity(Gravity.CENTER);dhikr.addView(sal);
+        LinearLayout dhikr=card();dhikr.setOrientation(1);TextView dt=text("الذكر والتذكير",19,0xFF245F8F);dt.setTypeface(null,1);dhikr.addView(dt);
+        TextView sal=text("اللهم صلِّ على محمد وآل محمد",21,0xFF4A91C5);sal.setGravity(Gravity.CENTER);dhikr.addView(sal);
         Button rem=button("إعداد التذكير");rem.setOnClickListener(v->reminderDialog());dhikr.addView(rem);root.addView(dhikr);
         addSpace(root,14);
-        LinearLayout auto=card();auto.setOrientation(1);TextView at=text("القرآن قبل الأذان والتنبيهات",18,0xFF155B45);at.setTypeface(null,1);auto.addView(at);
-        auto.addView(text("عدد الدقائق التي يبدأ فيها القرآن قبل الصلاة",12,0xFF78877E));
+        LinearLayout auto=card();auto.setOrientation(1);TextView at=text("القرآن قبل الأذان والتنبيهات",18,0xFF245F8F);at.setTypeface(null,1);auto.addView(at);
+        auto.addView(text("عدد الدقائق التي يبدأ فيها القرآن قبل الصلاة",12,0xFF70879A));
         randomQuranCheck=new CheckBox(this);randomQuranCheck.setText("اختيار ملف تلاوة عشوائي من مكتبتي عند كل صلاة");randomQuranCheck.setChecked(prefs.getBoolean("random_quran_track",false));auto.addView(randomQuranCheck);
         showPrayerNotificationCheck=new CheckBox(this);showPrayerNotificationCheck.setText("إظهار مواقيت الصلاة بشكل دائم في شريط الإشعارات");showPrayerNotificationCheck.setChecked(prefs.getBoolean("show_prayer_notification",true));auto.addView(showPrayerNotificationCheck);
         quranBeforeInput=new EditText(this);quranBeforeInput.setSingleLine(true);quranBeforeInput.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);quranBeforeInput.setText(String.valueOf(prefs.getInt("quran_before_minutes",10)));auto.addView(quranBeforeInput);
-        status=text("احفظ مواقيت الصلاة ثم فعّل التنبيهات.",12,0xFF78877E);auto.addView(status);
+        status=text("احفظ مواقيت الصلاة ثم فعّل التنبيهات.",12,0xFF70879A);auto.addView(status);
         Button enable=button("حفظ وتفعيل جدول الصلاة");enable.setOnClickListener(v->activateSchedule());auto.addView(enable);root.addView(auto);
         addSpace(root,14);
         LinearLayout culture=card();culture.setOrientation(1);
-        TextView ct=text("ثقافة ونور",19,0xFF155B45);ct.setTypeface(null,1);culture.addView(ct);
-        culture.addView(text("حِكم من تراث أمير المؤمنين، وخواطر وأدب مختار",12,0xFF78877E));
+        TextView ct=text("ثقافة ونور",19,0xFF245F8F);ct.setTypeface(null,1);culture.addView(ct);
+        culture.addView(text("حِكم من تراث أمير المؤمنين، وخواطر وأدب مختار",12,0xFF70879A));
         Button wisdom=button("من نور الحكمة والأدب");wisdom.setOnClickListener(v->startActivity(new Intent(this,NoorWisdomActivity.class)));culture.addView(wisdom);
         root.addView(culture);
         addSpace(root,14);
         LinearLayout library=card();library.setOrientation(1);
-        TextView lt=text("المكتبة الدينية والزيارات",19,0xFF155B45);lt.setTypeface(null,1);library.addView(lt);
-        library.addView(text("القرآن الكريم • نهج البلاغة • مفاتيح الجنان • مصادر موثقة",12,0xFF78877E));
+        TextView lt=text("المكتبة الدينية والزيارات",19,0xFF245F8F);lt.setTypeface(null,1);library.addView(lt);
+        library.addView(text("القرآن الكريم • نهج البلاغة • مفاتيح الجنان • مصادر موثقة",12,0xFF70879A));
         Button lib=button("فتح مكتبة الكتب والأدعية والزيارات");lib.setOnClickListener(v->startActivity(new Intent(this,ReligiousLibraryActivity.class)));library.addView(lib);root.addView(library);
         addSpace(root,8);
         Button advanced=button("⚙ الإعدادات المتقدمة");advanced.setOnClickListener(v->advancedSettingsDialog());root.addView(advanced);
-        addSpace(root,14);TextView footer=text("طريق المؤمن • تقبّل الله طاعاتكم",12,0xFF87948B);footer.setGravity(Gravity.CENTER);root.addView(footer);
+        addSpace(root,14);TextView footer=text("طريق المؤمن • تقبّل الله طاعاتكم",12,0xFF8499AA);footer.setGravity(Gravity.CENTER);root.addView(footer);
         setContentView(scroll);clockHandler.removeCallbacks(clockTick);clockHandler.post(clockTick);PrayerTimesWidgetProvider.updateAll(this);
     }
     private void advancedSettingsDialog(){
@@ -179,7 +179,7 @@ public class MainActivity extends Activity {
 
     private void configurePrayerQuranSegment(String prayerName,String key){
         LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(dp(16),0,dp(16),0);
-        box.addView(text("اختياري: حدد بداية ونهاية مقطع التلاوة بالثواني. اتركهما صفراً لتشغيل الملف كاملاً.",12,0xFF78877E));
+        box.addView(text("اختياري: حدد بداية ونهاية مقطع التلاوة بالثواني. اتركهما صفراً لتشغيل الملف كاملاً.",12,0xFF70879A));
         EditText start=new EditText(this);start.setSingleLine(true);start.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);start.setHint("بداية المقطع بالثواني");start.setText(String.valueOf(prefs.getInt("quran_start_sec_"+key,0)));box.addView(start);
         EditText end=new EditText(this);end.setSingleLine(true);end.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);end.setHint("نهاية المقطع بالثواني");end.setText(String.valueOf(prefs.getInt("quran_end_sec_"+key,0)));box.addView(end);
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle("مقطع تلاوة صلاة "+prayerName).setView(box)
@@ -198,12 +198,12 @@ public class MainActivity extends Activity {
         dialog.show();
     }
 
-    private LinearLayout card(){LinearLayout c=new LinearLayout(this);c.setPadding(dp(16),dp(14),dp(16),dp(14));android.graphics.drawable.GradientDrawable b=new android.graphics.drawable.GradientDrawable();b.setColor(0xFFFFFFFF);b.setCornerRadius(dp(20));b.setStroke(dp(1),0xFFE4EAE3);c.setBackground(b);c.setElevation(dp(2));return c;}
+    private LinearLayout card(){LinearLayout c=new LinearLayout(this);c.setPadding(dp(16),dp(14),dp(16),dp(14));android.graphics.drawable.GradientDrawable b=new android.graphics.drawable.GradientDrawable();b.setColor(0xFFFFFFFF);b.setCornerRadius(dp(20));b.setStroke(dp(1),0xFFD8E8F4);c.setBackground(b);c.setElevation(dp(2));return c;}
     private void editPrayerTimes(){
         LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(dp(16),0,dp(16),0);
         for(int i=0;i<6;i++){
             LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);
-            TextView name=text(prayers[i],14,0xFF155B45);row.addView(name,new LinearLayout.LayoutParams(0,dp(48),1));
+            TextView name=text(prayers[i],14,0xFF245F8F);row.addView(name,new LinearLayout.LayoutParams(0,dp(48),1));
             EditText field=new EditText(this);field.setSingleLine(true);field.setHint("HH:MM");
             field.setInputType(android.text.InputType.TYPE_CLASS_DATETIME|android.text.InputType.TYPE_DATETIME_VARIATION_TIME);
             field.setText(prefs.getString(keys[i],""));times[i]=field;
@@ -228,9 +228,9 @@ public class MainActivity extends Activity {
         dialog.show();
     }
 
-    private void tasbihDialog(){LinearLayout box=new LinearLayout(this);box.setOrientation(1);TextView count=text("عداد التسبيح: "+tasbihCount,22,0xFF155B45);box.addView(count);Button plus=button("تسجيل تسبيحة");plus.setOnClickListener(v->{tasbihCount=(tasbihCount+1)%100;prefs.edit().putInt("tasbih_count",tasbihCount).apply();count.setText("عداد التسبيح: "+tasbihCount);});box.addView(plus);new AlertDialog.Builder(this).setTitle("تسبيح الزهراء عليها السلام").setMessage("الله أكبر 34 • الحمد لله 33 • سبحان الله 33").setView(box).setPositiveButton("إغلاق",null).setNeutralButton("تصفير",(d,w)->{tasbihCount=0;prefs.edit().putInt("tasbih_count",0).apply();}).show();}
+    private void tasbihDialog(){LinearLayout box=new LinearLayout(this);box.setOrientation(1);TextView count=text("عداد التسبيح: "+tasbihCount,22,0xFF245F8F);box.addView(count);Button plus=button("تسجيل تسبيحة");plus.setOnClickListener(v->{tasbihCount=(tasbihCount+1)%100;prefs.edit().putInt("tasbih_count",tasbihCount).apply();count.setText("عداد التسبيح: "+tasbihCount);});box.addView(plus);new AlertDialog.Builder(this).setTitle("تسبيح الزهراء عليها السلام").setMessage("الله أكبر 34 • الحمد لله 33 • سبحان الله 33").setView(box).setPositiveButton("إغلاق",null).setNeutralButton("تصفير",(d,w)->{tasbihCount=0;prefs.edit().putInt("tasbih_count",0).apply();}).show();}
     private void audioDialog(boolean adhan){Uri u=adhan?adhanUri:quranUri;String name=adhan?"الأذان":"القرآن";new AlertDialog.Builder(this).setTitle("صوت "+name).setMessage(u==null?"لم تختر ملفاً بعد":fileLabel(u,"ملف صوتي")).setPositiveButton("اختيار ملف",(d,w)->pickFile(adhan?PICK_ADHAN:PICK_QURAN)).setNeutralButton("تجربة",(d,w)->toggleAudio(u,name)).setNegativeButton("إغلاق",null).show();}
-    private void reminderDialog(){LinearLayout box=new LinearLayout(this);box.setOrientation(1);salawatInterval=new Spinner(this);String[] labels={"متوقف","كل دقيقة","كل 5 دقائق","كل 10 دقائق","كل 15 دقيقة","كل 30 دقيقة","كل 60 دقيقة"};ArrayAdapter<String>a=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,labels);a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);salawatInterval.setAdapter(a);int[] vals={0,1,5,10,15,30,60};int old=prefs.getInt("salawat_interval",0);for(int i=0;i<vals.length;i++)if(vals[i]==old)salawatInterval.setSelection(i);box.addView(salawatInterval);Button chooseVoice=button("اختيار ملف صوت تذكير الصلاة");chooseVoice.setOnClickListener(v->pickFile(PICK_SALAWAT));box.addView(chooseVoice);salawatName=text(salawatUri==null?"لم يتم اختيار صوت بعد":fileLabel(salawatUri,"ملف صوتي"),12,0xFF78877E);box.addView(salawatName);Button testVoice=button("تجربة صوت التذكير");testVoice.setOnClickListener(v->toggleAudio(salawatUri,"تذكير الصلاة على محمد وآل محمد"));box.addView(testVoice);quietHoursCheck=new CheckBox(this);quietHoursCheck.setText("ساعات هدوء 10 مساءً - 6 صباحاً");quietHoursCheck.setChecked(prefs.getBoolean("quiet_hours",false));box.addView(quietHoursCheck);new AlertDialog.Builder(this).setTitle("التذكير بالصلاة على محمد وآل محمد").setView(box).setPositiveButton("حفظ",(d,w)->{int[] v={0,1,5,10,15,30,60};int m=v[salawatInterval.getSelectedItemPosition()];prefs.edit().putInt("salawat_interval",m).putBoolean("quiet_hours",quietHoursCheck.isChecked()).apply();PrayerAlarmScheduler.scheduleSalawat(this,m);}).setNegativeButton("إلغاء",null).show();}
+    private void reminderDialog(){LinearLayout box=new LinearLayout(this);box.setOrientation(1);salawatInterval=new Spinner(this);String[] labels={"متوقف","كل دقيقة","كل 5 دقائق","كل 10 دقائق","كل 15 دقيقة","كل 30 دقيقة","كل 60 دقيقة"};ArrayAdapter<String>a=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,labels);a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);salawatInterval.setAdapter(a);int[] vals={0,1,5,10,15,30,60};int old=prefs.getInt("salawat_interval",0);for(int i=0;i<vals.length;i++)if(vals[i]==old)salawatInterval.setSelection(i);box.addView(salawatInterval);Button chooseVoice=button("اختيار ملف صوت تذكير الصلاة");chooseVoice.setOnClickListener(v->pickFile(PICK_SALAWAT));box.addView(chooseVoice);salawatName=text(salawatUri==null?"لم يتم اختيار صوت بعد":fileLabel(salawatUri,"ملف صوتي"),12,0xFF70879A);box.addView(salawatName);Button testVoice=button("تجربة صوت التذكير");testVoice.setOnClickListener(v->toggleAudio(salawatUri,"تذكير الصلاة على محمد وآل محمد"));box.addView(testVoice);quietHoursCheck=new CheckBox(this);quietHoursCheck.setText("ساعات هدوء 10 مساءً - 6 صباحاً");quietHoursCheck.setChecked(prefs.getBoolean("quiet_hours",false));box.addView(quietHoursCheck);new AlertDialog.Builder(this).setTitle("التذكير بالصلاة على محمد وآل محمد").setView(box).setPositiveButton("حفظ",(d,w)->{int[] v={0,1,5,10,15,30,60};int m=v[salawatInterval.getSelectedItemPosition()];prefs.edit().putInt("salawat_interval",m).putBoolean("quiet_hours",quietHoursCheck.isChecked()).apply();PrayerAlarmScheduler.scheduleSalawat(this,m);}).setNegativeButton("إلغاء",null).show();}
     private void refreshActiveSchedule(){
         Map<String,String> map=new HashMap<>();
         for(String key:new String[]{"fajr","dhuhr","asr","maghrib","isha"}) map.put(key,prefs.getString(key,""));
@@ -503,11 +503,11 @@ public class MainActivity extends Activity {
         t.setPadding(0, dp(5), 0, dp(5)); return t;
     }
     private void cardTitle(LinearLayout root, String s) {
-        TextView t = text(s, 19, 0xFF155C46); t.setTypeface(null, 1); root.addView(t);
+        TextView t = text(s, 19, 0xFF245F8F); t.setTypeface(null, 1); root.addView(t);
     }
     private Button button(String s) {
         Button b = new Button(this); b.setText(s); b.setAllCaps(false);
-        b.setTextColor(0xFFFFFFFF); b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF18765B));
+        b.setTextColor(0xFFFFFFFF); b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF347FB5));
         return b;
     }
     private void addSpace(LinearLayout l, int h) { View v = new View(this); l.addView(v, new LinearLayout.LayoutParams(1, dp(h))); }
