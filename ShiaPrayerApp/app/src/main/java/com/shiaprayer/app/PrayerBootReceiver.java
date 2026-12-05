@@ -27,7 +27,8 @@ public class PrayerBootReceiver extends BroadcastReceiver {
         } else {
             for(String key:keys) times.put(key,p.getString(key,""));
         }
-        PrayerAlarmScheduler.scheduleAll(context,times);
+        if(p.getBoolean("schedule_active",false)) PrayerAlarmScheduler.scheduleAll(context,times);
+        else PrayerAlarmScheduler.cancelAll(context);
         PrayerTimesWidgetProvider.updateAll(context);
         PrayerAlarmScheduler.scheduleSalawat(context,p.getInt("salawat_interval",0));
         if(p.getBoolean("schedule_active",false) && p.getBoolean("show_prayer_notification",true)) PrayerScheduleNotification.update(context,times); else PrayerScheduleNotification.cancel(context);
