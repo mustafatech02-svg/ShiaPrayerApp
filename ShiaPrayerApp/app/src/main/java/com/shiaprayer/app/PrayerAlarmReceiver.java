@@ -22,7 +22,8 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
             String a=prefs.getString("adhan_uri",null);
             Intent audio=new Intent(context,PrayerAudioService.class)
                     .putExtra("quran_uri",q)
-                    .putExtra("prayer_at_millis",intent.getLongExtra("prayer_at_millis",0L));
+                    .putExtra("prayer_at_millis",intent.getLongExtra("prayer_at_millis",0L))
+                    .putExtra("prayer_key",intent.getStringExtra("key"));
             if(a!=null) audio.putExtra("adhan_uri",a);
             if(Build.VERSION.SDK_INT>=26) context.startForegroundService(audio); else context.startService(audio);
             return;
@@ -59,7 +60,11 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
             boolean quranSelected=prefs.getString("quran_uri",null)!=null;
             boolean pipelineActive=prefs.getBoolean("audio_active",false);
             // The pre-prayer service owns the Quran-to-Adhan sequence; avoid a duplicate Adhan.
-            if (adhan!=null && !(quranSelected && pipelineActive)) {
+            String doneKey=prefs.getString("adhan_done_key","");
+            String doneDate=prefs.getString("adhan_done_date","");
+            String today=java.time.LocalDate.now().toString();
+            boolean alreadyPlayed=doneKey.equals(intent.getStringExtra("key")) && today.equals(doneDate);
+            if (adhan!=null && !alreadyPlayed && !(quranSelected && pipelineActive)) {
                 Intent audio=new Intent(context,PrayerAudioService.class).putExtra("adhan_uri",adhan);
                 if (Build.VERSION.SDK_INT>=26) context.startForegroundService(audio); else context.startService(audio);
             }
