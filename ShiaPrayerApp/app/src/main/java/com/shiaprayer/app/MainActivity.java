@@ -258,6 +258,9 @@ public class MainActivity extends Activity {
             quranUri = uri; prefs.edit().putString("quran_uri", uri.toString()).apply();
         } else if (requestCode == PICK_ADHAN) {
             adhanUri = uri; prefs.edit().putString("adhan_uri", uri.toString()).apply();
+        } else if (requestCode == PICK_SALAWAT) {
+            salawatUri = uri; prefs.edit().putString("salawat_uri", uri.toString()).apply();
+            Toast.makeText(this, "تم اختيار صوت التذكير", Toast.LENGTH_SHORT).show();
         }
         refreshLabels();
     }
