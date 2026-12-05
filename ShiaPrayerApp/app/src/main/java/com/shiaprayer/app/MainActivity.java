@@ -75,6 +75,7 @@ public class MainActivity extends Activity {
         LinearLayout date=card(); date.setOrientation(1);
         date.addView(text("السلام عليك يا صاحب الزمان",16,0xFF155B45));
         date.addView(text(java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEEE، d MMMM yyyy",new java.util.Locale("ar")))+"  •  "+java.time.chrono.HijrahDate.now().format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy",new java.util.Locale("ar"))),12,0xFF78877E));
+        date.addView(text("قد يختلف التاريخ الهجري حسب ثبوت الهلال والإعلان الشرعي.",10,0xFF89958D));
         clockView=text("",25,0xFF155B45); clockView.setTypeface(null,1); date.addView(clockView); root.addView(date);
         addSpace(root,14);
         LinearLayout prayersCard=card(); prayersCard.setOrientation(1);
