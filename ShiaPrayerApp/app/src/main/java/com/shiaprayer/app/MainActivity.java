@@ -321,7 +321,10 @@ public class MainActivity extends Activity {
                 if(!precise && LocationManager.GPS_PROVIDER.equals(provider))continue;
                 try{
                     Location candidate=lm.getLastKnownLocation(provider);
-                    if(candidate!=null && (best==null || candidate.getTime()>best.getTime())) best=candidate;
+                    if(candidate!=null) {
+                        long age=System.currentTimeMillis()-candidate.getTime();
+                        if(age>=0L && age<=6L*60L*60L*1000L && (best==null || candidate.getTime()>best.getTime())) best=candidate;
+                    }
                 }catch(SecurityException ignored){}
             }
             if(best==null) {
