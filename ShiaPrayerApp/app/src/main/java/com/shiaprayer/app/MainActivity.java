@@ -54,7 +54,8 @@ public class MainActivity extends Activity {
                 PrayerAlarmScheduler.cancelAll(this);
                 PrayerAlarmScheduler.scheduleAll(this,saved);
                 PrayerAlarmScheduler.scheduleSalawat(this,prefs.getInt("salawat_interval",0));
-                prefs.edit().putBoolean("exact_alarm_setup_pending",false).apply();
+                if(prefs.getBoolean("show_prayer_notification",true))PrayerScheduleNotification.update(this,saved);else PrayerScheduleNotification.cancel(this);
+                prefs.edit().putBoolean("schedule_active",true).putBoolean("exact_alarm_setup_pending",false).apply();
             }
         }
     }
