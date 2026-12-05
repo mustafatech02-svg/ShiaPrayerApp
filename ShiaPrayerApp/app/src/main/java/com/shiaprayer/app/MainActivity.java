@@ -218,7 +218,7 @@ public class MainActivity extends Activity {
         int before=10;
         try { before=Integer.parseInt(quranBeforeInput.getText().toString()); }
         catch(Exception e) { quranBeforeInput.setError("اكتب رقماً صحيحاً"); return; }
-        if(before<0||before>180){quranBeforeInput.setError("من 0 إلى 180 دقيقة");return;}
+        if(before<1||before>180){quranBeforeInput.setError("من 1 إلى 180 دقيقة");return;}
         prefs.edit().putInt("quran_before_minutes",before).putBoolean("random_quran_track",randomQuranCheck!=null&&randomQuranCheck.isChecked()).putBoolean("show_prayer_notification",showPrayerNotificationCheck==null||showPrayerNotificationCheck.isChecked()).apply();
         if(android.os.Build.VERSION.SDK_INT>=31){
             AlarmManager am=(AlarmManager)getSystemService(ALARM_SERVICE);
@@ -452,7 +452,7 @@ public class MainActivity extends Activity {
         int before = 10;
         try { if(quranBeforeInput!=null && !quranBeforeInput.getText().toString().trim().isEmpty()) before=Integer.parseInt(quranBeforeInput.getText().toString().trim()); }
         catch(Exception ex) { if(quranBeforeInput!=null) quranBeforeInput.setError("اكتب رقماً صحيحاً"); return false; }
-        if(before<0 || before>180) { quranBeforeInput.setError("اختر مدة من 0 إلى 180 دقيقة"); return false; }
+        if(before<1 || before>180) { quranBeforeInput.setError("اختر مدة من 1 إلى 180 دقيقة"); return false; }
         e.putInt("quran_before_minutes", before);
         int[] choices={0,1,5,10,15,30,60};
         if(salawatInterval!=null) e.putInt("salawat_interval",choices[salawatInterval.getSelectedItemPosition()]);
