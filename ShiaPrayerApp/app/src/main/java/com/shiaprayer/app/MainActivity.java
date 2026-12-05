@@ -125,7 +125,7 @@ public class MainActivity extends Activity {
         setContentView(scroll);clockHandler.removeCallbacks(clockTick);clockHandler.post(clockTick);PrayerTimesWidgetProvider.updateAll(this);
     }
     private void advancedSettingsDialog(){
-        String[] options={"ضبط أوقات الصلاة يدوياً","إعداد القرآن قبل الأذان","اختيار صوت القرآن","اختيار صوت الأذان","التذكير الصوتي بالصلاة على محمد وآل محمد","إدارة المكتبة الدينية","تخصيص تلاوة لكل صلاة"};
+        String[] options={"ضبط أوقات الصلاة يدوياً","إعداد القرآن قبل الأذان","اختيار صوت القرآن","اختيار صوت الأذان","التذكير الصوتي بالصلاة على محمد وآل محمد","إدارة المكتبة الدينية","تخصيص تلاوة لكل صلاة","واجهة مواقيت الصلاة على الشاشة"};
         new AlertDialog.Builder(this).setTitle("الإعدادات المتقدمة").setItems(options,(d,which)->{
             switch(which){
                 case 0: editPrayerTimes(); break;
@@ -135,6 +135,7 @@ public class MainActivity extends Activity {
                 case 4: reminderDialog(); break;
                 case 5: startActivity(new Intent(this,ReligiousLibraryActivity.class)); break;
                 case 6: configurePrayerQuranDialog(); break;
+                case 7: new AlertDialog.Builder(this).setTitle("واجهة مواقيت الصلاة").setMessage("لإظهار المواقيت على الشاشة الرئيسية: اضغط مطولاً على مساحة فارغة في شاشة الهاتف، اختر الأدوات (Widgets)، ثم اختر «طريق المؤمن» واسحب واجهة المواقيت إلى الشاشة. لإخفائها احذف الأداة من الشاشة الرئيسية.").setPositiveButton("حسناً",null).show(); break;
             }
         }).setNegativeButton("إغلاق",null).show();
     }
