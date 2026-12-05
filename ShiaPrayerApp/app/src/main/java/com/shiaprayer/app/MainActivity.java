@@ -67,7 +67,7 @@ public class MainActivity extends Activity {
         android.graphics.drawable.GradientDrawable hb=new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,new int[]{0xFF063D31,0xFF17694F}); hb.setCornerRadius(dp(24)); hero.setBackground(hb);
         ImageView logo=new ImageView(this); logo.setImageResource(R.drawable.noor_logo); logo.setScaleType(ImageView.ScaleType.FIT_CENTER); hero.addView(logo,new LinearLayout.LayoutParams(dp(82),dp(82)));
         LinearLayout brand=new LinearLayout(this); brand.setOrientation(1); brand.setPadding(dp(12),0,0,0);
-        TextView name=text("نور المؤمن",28,0xFFFFD98A); name.setTypeface(null,1); brand.addView(name);
+        TextView name=text("طريق المؤمن",28,0xFFFFD98A); name.setTypeface(null,1); brand.addView(name);
         brand.addView(text("رفيقك اليومي للصلاة والقرآن والذكر",12,0xFFE9F1EA)); hero.addView(brand,new LinearLayout.LayoutParams(0,-2,1)); root.addView(hero);
         addSpace(root,14);
         LinearLayout date=card(); date.setOrientation(1);
@@ -90,7 +90,7 @@ public class MainActivity extends Activity {
         TextView caution=text("الحساب الفلكي تقريبي وليس جدولاً رسمياً لمكتب السيد السيستاني.",11,0xFF9B702E);prayersCard.addView(caution);
         Button loc=button("⌖  حساب تقريبي من موقعي");loc.setOnClickListener(v->calculateFromLocation());prayersCard.addView(loc);root.addView(prayersCard);
         addSpace(root,14);
-        LinearLayout quick=card();quick.setOrientation(1);TextView qt=text("خدمات نور المؤمن",19,0xFF155B45);qt.setTypeface(null,1);quick.addView(qt);
+        LinearLayout quick=card();quick.setOrientation(1);TextView qt=text("خدمات طريق المؤمن",19,0xFF155B45);qt.setTypeface(null,1);quick.addView(qt);
         LinearLayout r1=new LinearLayout(this);Button q=button("القرآن الكريم");q.setOnClickListener(v->startActivity(new Intent(this,QuranReaderActivity.class)));
         Button tas=button("تسبيح الزهراء");tas.setOnClickListener(v->tasbihDialog());r1.addView(q,new LinearLayout.LayoutParams(0,dp(52),1));r1.addView(tas,new LinearLayout.LayoutParams(0,dp(52),1));quick.addView(r1);
         LinearLayout r2=new LinearLayout(this);Button aq=button("صوت القرآن");aq.setOnClickListener(v->audioDialog(false));Button aa=button("صوت الأذان");aa.setOnClickListener(v->audioDialog(true));r2.addView(aq,new LinearLayout.LayoutParams(0,dp(52),1));r2.addView(aa,new LinearLayout.LayoutParams(0,dp(52),1));quick.addView(r2);root.addView(quick);
@@ -110,7 +110,7 @@ public class MainActivity extends Activity {
         culture.addView(text("حِكم من تراث أمير المؤمنين، وخواطر وأدب مختار",12,0xFF78877E));
         Button wisdom=button("من نور الحكمة والأدب");wisdom.setOnClickListener(v->startActivity(new Intent(this,NoorWisdomActivity.class)));culture.addView(wisdom);
         root.addView(culture);
-        addSpace(root,14);TextView footer=text("نور المؤمن • تقبّل الله طاعاتكم",12,0xFF87948B);footer.setGravity(Gravity.CENTER);root.addView(footer);
+        addSpace(root,14);TextView footer=text("طريق المؤمن • تقبّل الله طاعاتكم",12,0xFF87948B);footer.setGravity(Gravity.CENTER);root.addView(footer);
         setContentView(scroll);clockHandler.post(clockTick);
     }
     private LinearLayout card(){LinearLayout c=new LinearLayout(this);c.setPadding(dp(16),dp(14),dp(16),dp(14));android.graphics.drawable.GradientDrawable b=new android.graphics.drawable.GradientDrawable();b.setColor(0xFFFFFFFF);b.setCornerRadius(dp(20));b.setStroke(dp(1),0xFFE4EAE3);c.setBackground(b);c.setElevation(dp(2));return c;}
