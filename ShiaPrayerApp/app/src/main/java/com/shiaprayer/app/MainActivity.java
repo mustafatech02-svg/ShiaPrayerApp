@@ -214,6 +214,7 @@ public class MainActivity extends Activity {
             SharedPreferences.Editor editor=prefs.edit();
             for(int i=0;i<6;i++){
                 String value=times[i].getText().toString().trim();
+                if(i==1 && value.isEmpty()){editor.putString(keys[i],"");continue;}
                 if(!value.matches("([01]?\\d|2[0-3]):[0-5]\\d")){times[i].setError("اكتب الوقت بصيغة HH:MM");return;}
                 editor.putString(keys[i],value);
             }
