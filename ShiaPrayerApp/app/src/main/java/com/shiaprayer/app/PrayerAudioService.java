@@ -60,6 +60,7 @@ public class PrayerAudioService extends Service {
         String closing=intent.getStringExtra("quran_closing_uri");
         adhanUri=a==null?null:Uri.parse(a);
         quranUri=q==null?null:Uri.parse(q);
+        getSharedPreferences("settings",MODE_PRIVATE).edit().putBoolean("quran_pipeline_active",quranUri!=null).apply();
         introUri=intro==null?null:Uri.parse(intro);
         closingUri=closing==null?null:Uri.parse(closing);
         prayerAtMillis=intent.getLongExtra("prayer_at_millis",0L);
@@ -160,7 +161,7 @@ public class PrayerAudioService extends Service {
         handler.removeCallbacks(pendingAdhan);
         handler.removeCallbacks(segmentStop);
         releasePlayer();
-        getSharedPreferences("settings",MODE_PRIVATE).edit().putBoolean("audio_active",false).apply();
+        getSharedPreferences("settings",MODE_PRIVATE).edit().putBoolean("audio_active",false).putBoolean("quran_pipeline_active",false).apply();
         super.onDestroy();
     }
     @Override public IBinder onBind(Intent intent){return null;}
