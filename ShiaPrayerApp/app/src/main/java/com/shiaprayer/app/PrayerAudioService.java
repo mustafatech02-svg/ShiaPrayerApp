@@ -40,6 +40,8 @@ public class PrayerAudioService extends Service {
         startForeground(NOTIFICATION_ID,nb.build());
 
         if(intent.getBooleanExtra("start_adhan_now",false)) {
+            prayerKey=intent.getStringExtra("prayer_key");
+            prayerAtMillis=intent.getLongExtra("prayer_at_millis",System.currentTimeMillis());
             if(stage==STAGE_WAITING) {
                 handler.removeCallbacks(pendingAdhan);
                 play(adhanUri,STAGE_ADHAN);
