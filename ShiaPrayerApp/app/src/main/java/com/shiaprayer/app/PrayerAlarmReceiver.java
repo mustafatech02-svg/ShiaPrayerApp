@@ -27,6 +27,8 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
                     .putExtra("quran_uri",q)
                     .putExtra("quran_start_sec",prefs.getInt("quran_start_sec_"+selectedKey,0))
                     .putExtra("quran_end_sec",prefs.getInt("quran_end_sec_"+selectedKey,0))
+                    .putExtra("quran_intro_uri",prefs.getString("quran_intro_uri",null))
+                    .putExtra("quran_closing_uri",prefs.getString("quran_closing_uri",null))
                     .putExtra("prayer_at_millis",intent.getLongExtra("prayer_at_millis",0L))
                     .putExtra("prayer_key",prayerKey);
             if(a!=null) audio.putExtra("adhan_uri",a);
