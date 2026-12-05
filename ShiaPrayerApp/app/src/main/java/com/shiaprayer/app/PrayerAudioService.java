@@ -16,6 +16,7 @@ public class PrayerAudioService extends Service {
     private Uri adhanUri;
     private boolean playingQuran=false;
     private long prayerAtMillis=0L;
+    private String prayerKey;
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final Runnable pendingAdhan=()->play(adhanUri,false);
 
@@ -40,6 +41,7 @@ public class PrayerAudioService extends Service {
         String a=intent.getStringExtra("adhan_uri");
         adhanUri=a==null?null:Uri.parse(a);
         prayerAtMillis=intent.getLongExtra("prayer_at_millis",0L);
+        prayerKey=intent.getStringExtra("prayer_key");
         Uri quranUri=q==null?null:Uri.parse(q);
         if(single!=null) play(Uri.parse(single),false);
         else if(quranUri!=null) play(quranUri,true); else play(adhanUri,false);
@@ -55,16 +57,20 @@ public class PrayerAudioService extends Service {
 
     private void continueToAdhan() {
         if(adhanUri==null) { finishPlayback(); return; }
-        long wait=Math.max(0L,prayerAtMillis-System.currentTimeMillis());
+        // Start Adhan immediately when the selected pre-prayer recitation ends.
         handler.removeCallbacks(pendingAdhan);
-        if(wait>0L) handler.postDelayed(pendingAdhan,wait);
-        else play(adhanUri,false);
+        play(adhanUri,false);
     }
 
     private void play(Uri uri,boolean quran) {
         releasePlayer();
         if(uri==null) { finishPlayback(); return; }
         playingQuran=quran;
+        if(!quran && prayerKey!=null && prayerAtMillis>0L) {
+            String prayerDate=java.time.Instant.ofEpochMilli(prayerAtMillis).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString();
+            getSharedPreferences("settings",MODE_PRIVATE).edit()
+                .putString("adhan_done_key",prayerKey).putString("adhan_done_date",prayerDate).apply();
+        }
         try {
             player=new MediaPlayer();
             player.setDataSource(this,uri);
