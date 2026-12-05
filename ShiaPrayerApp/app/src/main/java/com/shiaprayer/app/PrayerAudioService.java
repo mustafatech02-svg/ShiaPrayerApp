@@ -10,6 +10,7 @@ import java.io.IOException;
 
 public class PrayerAudioService extends Service {
     private static final int NOTIFICATION_ID=7301;
+    public static final String ACTION_STOP = "com.shiaprayer.app.STOP_AUDIO";
     private MediaPlayer player;
     private Uri adhanUri;
     private boolean playingQuran=false;
@@ -19,9 +20,12 @@ public class PrayerAudioService extends Service {
         Notification.Builder nb=Build.VERSION.SDK_INT>=26
                 ? new Notification.Builder(this,"noor_audio")
                 : new Notification.Builder(this);
+        Intent stopIntent=new Intent(this,StopAudioReceiver.class).setAction(ACTION_STOP);
+        PendingIntent stopPending=PendingIntent.getBroadcast(this,7302,stopIntent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
         nb.setSmallIcon(android.R.drawable.ic_media_play)
-          .setContentTitle("نور المؤمن")
+          .setContentTitle("طريق المؤمن")
           .setContentText("تشغيل تلاوة القرآن ثم الأذان")
+          .addAction(android.R.drawable.ic_media_pause,"إيقاف الصوت",stopPending)
           .setOngoing(true);
         startForeground(NOTIFICATION_ID,nb.build());
 
