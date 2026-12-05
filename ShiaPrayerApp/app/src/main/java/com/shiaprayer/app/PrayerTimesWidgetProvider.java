@@ -3,6 +3,8 @@ package com.shiaprayer.app;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
+import android.content.Intent;
+import android.app.PendingIntent;
 import android.content.Context;
 import android.widget.RemoteViews;
 
@@ -30,6 +32,9 @@ public class PrayerTimesWidgetProvider extends AppWidgetProvider {
             if(time==null||time.trim().isEmpty())time="—";
             views.setTextViewText(viewIds[i],NAMES[i]+"  •  "+time);
         }
+        Intent open=new Intent(context,MainActivity.class);
+        PendingIntent pending=PendingIntent.getActivity(context,0,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+        views.setOnClickPendingIntent(R.id.widget_root,pending);
         manager.updateAppWidget(id,views);
     }
 }
