@@ -46,6 +46,7 @@ public class ReligiousLibraryActivity extends Activity {
         addSourceButton(sources,"مفاتيح الجنان",MAFATIH,"كتاب الشيخ عباس القمي للأدعية والزيارات.");
         addSourceButton(sources,"المصادر والمراجع لدى مكتب السيد السيستاني",SISTANI,"مرجع ببليوغرافي يذكر طبعات ومراجع منها مفاتيح الجنان ونهج البلاغة.");
         addSourceButton(sources,"الأوقات الشرعية الرسمية – أرشيف مكتب السيد السيستاني","https://www.sistani.org/arabic/archive/26953/","إمساكيات رسمية موسمية حسب المدن؛ لا تمثل جدولاً يومياً دائماً لكل أيام السنة.");
+        addSourceButton(sources,"أحكام أوقات الفرائض اليومية – مكتب السيد السيستاني","https://www.sistani.org/arabic/qa/0268/","مرجع فقهي رسمي لحدود أوقات الصلاة وأحكامها، وليس جدول ساعات يومياً.");
         root.addView(sources);
         gap(root,10);
 
