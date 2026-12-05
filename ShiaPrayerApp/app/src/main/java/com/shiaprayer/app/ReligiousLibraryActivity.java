@@ -24,7 +24,7 @@ public class ReligiousLibraryActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         ScrollView scroll=new ScrollView(this);
-        scroll.setBackgroundColor(0xFFF3F6F2);
+        scroll.setBackgroundColor(0xFFF1F7FC);
         LinearLayout root=new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(14),dp(14),dp(14),dp(20));
@@ -32,15 +32,15 @@ public class ReligiousLibraryActivity extends Activity {
         scroll.addView(root);
 
         LinearLayout hero=card();
-        hero.setBackground(gradient(0xFF073D32,0xFF176B52));
-        TextView title=label("المكتبة الدينية",25,0xFFFFD98A,true);
+        hero.setBackground(gradient(0xFF164A78,0xFF347FB5));
+        TextView title=label("المكتبة الدينية",25,0xFFFFFFFF,true);
         hero.addView(title);
         hero.addView(label("القرآن الكريم • الأدعية والزيارات • تراث أهل البيت",13,0xFFFFFFFF,false));
         root.addView(hero);
         gap(root,10);
 
         LinearLayout sources=card();
-        sources.addView(label("اختر الكتاب أو المصدر",18,0xFF155B45,true));
+        sources.addView(label("اختر الكتاب أو المصدر",18,0xFF245F8F,true));
         addSourceButton(sources,"القرآن الكريم",QURAN,"النص والقراءة من Quran.com");
         addSourceButton(sources,"نهج البلاغة",NAHJ,"خطب ورسائل وحِكم منسوبة إلى أمير المؤمنين (ع).");
         addSourceButton(sources,"مفاتيح الجنان",MAFATIH,"كتاب الشيخ عباس القمي للأدعية والزيارات.");
@@ -58,7 +58,7 @@ public class ReligiousLibraryActivity extends Activity {
         gap(root,10);
 
         LinearLayout note=card();
-        note.addView(label("أمانة النقل والتوثيق",16,0xFF155B45,true));
+        note.addView(label("أمانة النقل والتوثيق",16,0xFF245F8F,true));
         note.addView(label("تُفتح النصوص والفهارس الصوتية من مصادرها المنشورة على الإنترنت؛ لذلك يلزم اتصال بالإنترنت. التسجيلات الخارجية لا تُضاف تلقائياً إلى مكتبة التطبيق؛ إذا أتاح المصدر تنزيلها، احفظ الملف على جهازك ثم استورده من إعدادات الصوت، مع مراعاة حقوق صاحب التسجيل. وجود الدعاء أو الحديث في كتاب لا يعني وحده ثبوت صحته سنداً. سنعرض اسم الكتاب والمصدر، ولا نضع حكماً بالصحة إلا بدليل مستقل.",13,0xFF5D6C62,false));
         root.addView(note);
         gap(root,10);
@@ -79,14 +79,14 @@ public class ReligiousLibraryActivity extends Activity {
         b.setText(title+"  ↗");
         b.setAllCaps(false);
         b.setTextColor(0xFFFFFFFF);
-        b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF18765B));
+        b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF347FB5));
         b.setOnClickListener(v->{sourceNote.setText(desc+"  •  المصدر: "+url);reader.loadUrl(url);});
         parent.addView(b,new LinearLayout.LayoutParams(-1,dp(50)));
     }
     private LinearLayout card(){
         LinearLayout c=new LinearLayout(this);c.setOrientation(LinearLayout.VERTICAL);
         c.setPadding(dp(15),dp(14),dp(15),dp(14));
-        GradientDrawable g=new GradientDrawable();g.setColor(0xFFFFFFFF);g.setCornerRadius(dp(18));g.setStroke(dp(1),0xFFE2E9E1);
+        GradientDrawable g=new GradientDrawable();g.setColor(0xFFFFFFFF);g.setCornerRadius(dp(18));g.setStroke(dp(1),0xFFD8E8F4);
         c.setBackground(g);return c;
     }
     private GradientDrawable gradient(int a,int b){GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{a,b});g.setCornerRadius(dp(20));return g;}
