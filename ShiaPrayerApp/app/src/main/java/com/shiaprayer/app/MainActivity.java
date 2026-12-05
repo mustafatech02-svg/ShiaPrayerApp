@@ -16,7 +16,7 @@ import android.widget.*;
 import java.util.*;
 
 public class MainActivity extends Activity {
-    private static final int PICK_QURAN = 10, PICK_ADHAN = 11;
+    private static final int PICK_QURAN = 10, PICK_ADHAN = 11, PICK_SALAWAT = 12;
     private final String[] prayers = {"الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"};
     private final String[] keys = {"fajr","sunrise","dhuhr","asr","maghrib","isha"};
     private EditText[] times = new EditText[6];
@@ -25,7 +25,7 @@ public class MainActivity extends Activity {
     private android.widget.Spinner salawatInterval;
     private CheckBox quietHoursCheck;
     private android.content.SharedPreferences prefs;
-    private Uri quranUri, adhanUri;
+    private Uri quranUri, adhanUri, salawatUri;
     private MediaPlayer player;
     private int tasbihCount;
     private TextView tasbihLabel;
@@ -38,6 +38,7 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences("settings", MODE_PRIVATE);
         quranUri = uriOrNull(prefs.getString("quran_uri", null));
         adhanUri = uriOrNull(prefs.getString("adhan_uri", null));
+        salawatUri = uriOrNull(prefs.getString("salawat_uri", null));
         tasbihCount = prefs.getInt("tasbih_count", 0);
         buildUi();
         requestNotificationPermission();
@@ -121,7 +122,7 @@ public class MainActivity extends Activity {
     }
     private void tasbihDialog(){LinearLayout box=new LinearLayout(this);box.setOrientation(1);TextView count=text("عداد التسبيح: "+tasbihCount,22,0xFF155B45);box.addView(count);Button plus=button("تسجيل تسبيحة");plus.setOnClickListener(v->{tasbihCount=(tasbihCount+1)%100;prefs.edit().putInt("tasbih_count",tasbihCount).apply();count.setText("عداد التسبيح: "+tasbihCount);});box.addView(plus);new AlertDialog.Builder(this).setTitle("تسبيح الزهراء عليها السلام").setMessage("الله أكبر 34 • الحمد لله 33 • سبحان الله 33").setView(box).setPositiveButton("إغلاق",null).setNeutralButton("تصفير",(d,w)->{tasbihCount=0;prefs.edit().putInt("tasbih_count",0).apply();}).show();}
     private void audioDialog(boolean adhan){Uri u=adhan?adhanUri:quranUri;String name=adhan?"الأذان":"القرآن";new AlertDialog.Builder(this).setTitle("صوت "+name).setMessage(u==null?"لم تختر ملفاً بعد":fileLabel(u,"ملف صوتي")).setPositiveButton("اختيار ملف",(d,w)->pickFile(adhan?PICK_ADHAN:PICK_QURAN)).setNeutralButton("تجربة",(d,w)->toggleAudio(u,name)).setNegativeButton("إغلاق",null).show();}
-    private void reminderDialog(){LinearLayout box=new LinearLayout(this);box.setOrientation(1);salawatInterval=new Spinner(this);String[] labels={"متوقف","كل دقيقة","كل 5 دقائق","كل 10 دقائق","كل 15 دقيقة","كل 30 دقيقة","كل 60 دقيقة"};ArrayAdapter<String>a=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,labels);a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);salawatInterval.setAdapter(a);int[] vals={0,1,5,10,15,30,60};int old=prefs.getInt("salawat_interval",0);for(int i=0;i<vals.length;i++)if(vals[i]==old)salawatInterval.setSelection(i);box.addView(salawatInterval);quietHoursCheck=new CheckBox(this);quietHoursCheck.setText("ساعات هدوء 10 مساءً - 6 صباحاً");quietHoursCheck.setChecked(prefs.getBoolean("quiet_hours",false));box.addView(quietHoursCheck);new AlertDialog.Builder(this).setTitle("التذكير بالصلاة على محمد وآل محمد").setView(box).setPositiveButton("حفظ",(d,w)->{int[] v={0,1,5,10,15,30,60};int m=v[salawatInterval.getSelectedItemPosition()];prefs.edit().putInt("salawat_interval",m).putBoolean("quiet_hours",quietHoursCheck.isChecked()).apply();PrayerAlarmScheduler.scheduleSalawat(this,m);}).setNegativeButton("إلغاء",null).show();}
+    private void reminderDialog(){LinearLayout box=new LinearLayout(this);box.setOrientation(1);salawatInterval=new Spinner(this);String[] labels={"متوقف","كل دقيقة","كل 5 دقائق","كل 10 دقائق","كل 15 دقيقة","كل 30 دقيقة","كل 60 دقيقة"};ArrayAdapter<String>a=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,labels);a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);salawatInterval.setAdapter(a);int[] vals={0,1,5,10,15,30,60};int old=prefs.getInt("salawat_interval",0);for(int i=0;i<vals.length;i++)if(vals[i]==old)salawatInterval.setSelection(i);box.addView(salawatInterval);Button chooseVoice=button("اختيار ملف صوت تذكير الصلاة");chooseVoice.setOnClickListener(v->pickFile(PICK_SALAWAT));box.addView(chooseVoice);TextView voiceName=text(salawatUri==null?"لم يتم اختيار صوت بعد":fileLabel(salawatUri,"ملف صوتي"),12,0xFF78877E);box.addView(voiceName);quietHoursCheck=new CheckBox(this);quietHoursCheck.setText("ساعات هدوء 10 مساءً - 6 صباحاً");quietHoursCheck.setChecked(prefs.getBoolean("quiet_hours",false));box.addView(quietHoursCheck);new AlertDialog.Builder(this).setTitle("التذكير بالصلاة على محمد وآل محمد").setView(box).setPositiveButton("حفظ",(d,w)->{int[] v={0,1,5,10,15,30,60};int m=v[salawatInterval.getSelectedItemPosition()];prefs.edit().putInt("salawat_interval",m).putBoolean("quiet_hours",quietHoursCheck.isChecked()).apply();PrayerAlarmScheduler.scheduleSalawat(this,m);}).setNegativeButton("إلغاء",null).show();}
     private void activateSchedule(){
         Map<String,String> map=new HashMap<>();
         for(String k:new String[]{"fajr","dhuhr","asr","maghrib","isha"}) map.put(k,prefs.getString(k,""));
