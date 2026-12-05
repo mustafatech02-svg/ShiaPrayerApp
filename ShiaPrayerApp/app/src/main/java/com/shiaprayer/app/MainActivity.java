@@ -223,6 +223,7 @@ public class MainActivity extends Activity {
             }
             editor.putBoolean("use_location_calc",false);
             editor.apply();
+            PrayerTimesWidgetProvider.updateAll(this);
             if(prefs.getBoolean("schedule_active",false))refreshActiveSchedule();
             buildUi();
             dialog.dismiss();
@@ -240,12 +241,14 @@ public class MainActivity extends Activity {
         PrayerAlarmScheduler.scheduleAll(this,map);
         PrayerAlarmScheduler.scheduleSalawat(this,prefs.getInt("salawat_interval",0));
         if(prefs.getBoolean("show_prayer_notification",true))PrayerScheduleNotification.update(this,map);else PrayerScheduleNotification.cancel(this);
+        PrayerTimesWidgetProvider.updateAll(this);
     }
 
     private void disableSchedule(){
         PrayerAlarmScheduler.cancelAll(this);
         prefs.edit().putBoolean("schedule_active",false).putBoolean("exact_alarm_setup_pending",false).apply();
         PrayerScheduleNotification.cancel(this);
+        PrayerTimesWidgetProvider.updateAll(this);
         status.setText("تنبيهات الصلاة متوقفة.");
         Toast.makeText(this,"تم إيقاف تنبيهات الصلاة",Toast.LENGTH_SHORT).show();
     }
@@ -278,6 +281,7 @@ public class MainActivity extends Activity {
         PrayerAlarmScheduler.scheduleSalawat(this,prefs.getInt("salawat_interval",0));
         if(prefs.getBoolean("show_prayer_notification",true)) PrayerScheduleNotification.update(this,map); else PrayerScheduleNotification.cancel(this);
         prefs.edit().putBoolean("schedule_active",true).putBoolean("exact_alarm_setup_pending",false).apply();
+        PrayerTimesWidgetProvider.updateAll(this);
         status.setText("تم تفعيل جدول الصلاة على هذا الجهاز.");
         Toast.makeText(this,"تم تفعيل تنبيهات الصلاة",Toast.LENGTH_LONG).show();
     }
@@ -296,6 +300,7 @@ public class MainActivity extends Activity {
             prefs.edit().putFloat("latitude",(float)lat).putFloat("longitude",(float)lon).putBoolean("use_location_calc",true).apply();
             Map<String,String> result=PrayerTimesCalculator.calculate(java.time.LocalDate.now(),lat,lon,18.0,4.0,14.0);
             SharedPreferences.Editor e=prefs.edit();for(String key:new String[]{"fajr","dhuhr","asr","maghrib","isha"})e.putString(key,result.get(key));e.apply();
+            PrayerTimesWidgetProvider.updateAll(this);
             if(prefs.getBoolean("schedule_active",false))refreshActiveSchedule();
             buildUi();
             Toast.makeText(this,"تم حساب أوقات تقريبية لمدينة "+names[which]+". راجع التقويم الرسمي لمكتب السيد السيستاني.",Toast.LENGTH_LONG).show();
@@ -329,6 +334,7 @@ public class MainActivity extends Activity {
             android.content.SharedPreferences.Editor saved=prefs.edit();
             for(int i=0;i<keys.length;i++) saved.putString(keys[i],result.get(keys[i]));
             saved.apply();
+            PrayerTimesWidgetProvider.updateAll(this);
             if(prefs.getBoolean("schedule_active",false))refreshActiveSchedule();
             Toast.makeText(this,"حُسبت أوقات تقريبية. طابقها مع التقويم المحلي لمكتب السيد السيستاني.",Toast.LENGTH_LONG).show();
             buildUi();
