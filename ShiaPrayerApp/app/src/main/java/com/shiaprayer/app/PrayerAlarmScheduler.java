@@ -16,22 +16,23 @@ public final class PrayerAlarmScheduler {
             String t=times.get(item[0]);
             if(t!=null&&!t.isEmpty()) {
                 scheduleOne(c,item[0],item[1],"حان وقت "+item[1]+" • اللهم صل على محمد وآل محمد",t,false);
-                schedulePreAudio(c,item[0],item[1],t);
+                schedulePreAudio(c,item[0],item[1],t,LocalDate.now());
             }
         }
     }
     static void scheduleNextDay(Context c,String key,String title,String message,String time) {
+        LocalDate tomorrow=LocalDate.now().plusDays(1);
         String nextTime=time;
         try {
             android.content.SharedPreferences p=c.getSharedPreferences("settings",Context.MODE_PRIVATE);
             if(p.contains("latitude") && p.contains("longitude")) {
-                Map<String,String> next=PrayerTimesCalculator.calculate(LocalDate.now().plusDays(1),
+                Map<String,String> next=PrayerTimesCalculator.calculate(tomorrow,
                     p.getFloat("latitude",0),p.getFloat("longitude",0),16.0,4.0,14.0);
                 if(next.get(key)!=null) nextTime=next.get(key);
             }
         } catch(Exception ignored) {}
         scheduleOne(c,key,title,message,nextTime,true);
-        schedulePreAudio(c,key,title,nextTime);
+        schedulePreAudio(c,key,title,nextTime,tomorrow);
     }
     static void scheduleOne(Context c,String key,String title,String message,String time,boolean tomorrow) {
         try {
@@ -43,14 +44,22 @@ public final class PrayerAlarmScheduler {
             setAlarm(c,key.hashCode(),dt,i);
         } catch(Exception ignored) {}
     }
-    private static void schedulePreAudio(Context c,String key,String title,String time) {
+    private static void schedulePreAudio(Context c,String key,String title,String time,LocalDate date) {
         try {
             String[] p=time.split(":"); if(p.length!=2)return;
             int before=c.getSharedPreferences("settings",Context.MODE_PRIVATE).getInt("quran_before_minutes",10);
-            LocalDateTime dt=LocalDate.now().atTime(Integer.parseInt(p[0]),Integer.parseInt(p[1])).minusMinutes(before);
-            if(!dt.isAfter(LocalDateTime.now())) dt=dt.plusDays(1);
-            Intent i=new Intent(c,PrayerAlarmReceiver.class).putExtra("pre_audio",true).putExtra("key",key).putExtra("title",title);
-            setAlarm(c,key.hashCode()+1000,dt,i);
+            LocalDateTime prayerAt=date.atTime(Integer.parseInt(p[0]),Integer.parseInt(p[1]));
+            LocalDateTime startAt=prayerAt.minusMinutes(before);
+            if(!startAt.isAfter(LocalDateTime.now())) {
+                if(date.equals(LocalDate.now())) {
+                    prayerAt=prayerAt.plusDays(1);
+                    startAt=prayerAt.minusMinutes(before);
+                } else return;
+            }
+            long prayerMillis=prayerAt.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+            Intent i=new Intent(c,PrayerAlarmReceiver.class).putExtra("pre_audio",true)
+                    .putExtra("key",key).putExtra("title",title).putExtra("prayer_at_millis",prayerMillis);
+            setAlarm(c,key.hashCode()+1000,startAt,i);
         } catch(Exception ignored) {}
     }
     private static void setAlarm(Context c,int id,LocalDateTime dt,Intent i) {
