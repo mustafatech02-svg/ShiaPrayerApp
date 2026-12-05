@@ -107,7 +107,7 @@ public class MainActivity extends Activity {
         randomQuranCheck=new CheckBox(this);randomQuranCheck.setText("اختيار ملف تلاوة عشوائي من مكتبتي عند كل صلاة");randomQuranCheck.setChecked(prefs.getBoolean("random_quran_track",false));auto.addView(randomQuranCheck);
         showPrayerNotificationCheck=new CheckBox(this);showPrayerNotificationCheck.setText("إظهار مواقيت الصلاة بشكل دائم في شريط الإشعارات");showPrayerNotificationCheck.setChecked(prefs.getBoolean("show_prayer_notification",true));auto.addView(showPrayerNotificationCheck);
         quranBeforeInput=new EditText(this);quranBeforeInput.setSingleLine(true);quranBeforeInput.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);quranBeforeInput.setText(String.valueOf(prefs.getInt("quran_before_minutes",10)));auto.addView(quranBeforeInput);
-        status=text("احفظ مواقيت الصلاة ثم فعّل التنبيهات.",12,0xFF70879A);auto.addView(status);
+        status=text(prefs.getBoolean("schedule_active",false)?"جدول الصلاة مفعّل على هذا الجهاز.":"احفظ مواقيت الصلاة ثم فعّل التنبيهات.",12,0xFF70879A);auto.addView(status);
         Button enable=button("حفظ وتفعيل جدول الصلاة");enable.setOnClickListener(v->activateSchedule());auto.addView(enable);
         Button disable=button("إيقاف تنبيهات الصلاة");disable.setOnClickListener(v->disableSchedule());auto.addView(disable);root.addView(auto);
         addSpace(root,14);
