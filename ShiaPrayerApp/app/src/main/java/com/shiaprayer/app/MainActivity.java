@@ -181,16 +181,20 @@ public class MainActivity extends Activity {
         box.addView(text("اختياري: حدد بداية ونهاية مقطع التلاوة بالثواني. اتركهما صفراً لتشغيل الملف كاملاً.",12,0xFF78877E));
         EditText start=new EditText(this);start.setSingleLine(true);start.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);start.setHint("بداية المقطع بالثواني");start.setText(String.valueOf(prefs.getInt("quran_start_sec_"+key,0)));box.addView(start);
         EditText end=new EditText(this);end.setSingleLine(true);end.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);end.setHint("نهاية المقطع بالثواني");end.setText(String.valueOf(prefs.getInt("quran_end_sec_"+key,0)));box.addView(end);
-        new AlertDialog.Builder(this).setTitle("مقطع تلاوة صلاة "+prayerName).setView(box)
-            .setPositiveButton("حفظ المقطع",(d,w)->{
-                try{
-                    int a=Integer.parseInt(start.getText().toString().trim()),b=Integer.parseInt(end.getText().toString().trim());
-                    if(a<0||b<0||(b>0&&b<=a)){Toast.makeText(this,"تأكد من أن نهاية المقطع أكبر من بدايته",Toast.LENGTH_LONG).show();return;}
-                    prefs.edit().putInt("quran_start_sec_"+key,a).putInt("quran_end_sec_"+key,b).apply();
-                    Toast.makeText(this,"تم حفظ مقطع التلاوة",Toast.LENGTH_SHORT).show();
-                }catch(Exception ex){Toast.makeText(this,"أدخل أرقاماً صحيحة",Toast.LENGTH_SHORT).show();}
-            }).setNeutralButton("تشغيل الملف كاملاً",(d,w)->prefs.edit().putInt("quran_start_sec_"+key,0).putInt("quran_end_sec_"+key,0).apply())
-            .setNegativeButton("إلغاء",null).show();
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("مقطع تلاوة صلاة "+prayerName).setView(box)
+            .setPositiveButton("حفظ المقطع",null)
+            .setNeutralButton("تشغيل الملف كاملاً",(d,w)->prefs.edit().putInt("quran_start_sec_"+key,0).putInt("quran_end_sec_"+key,0).apply())
+            .setNegativeButton("إلغاء",null).create();
+        dialog.setOnShowListener(v->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button->{
+            try{
+                int a=Integer.parseInt(start.getText().toString().trim()),b=Integer.parseInt(end.getText().toString().trim());
+                if(a<0||b<0||(b>0&&b<=a)){end.setError("النهاية يجب أن تكون أكبر من البداية");return;}
+                prefs.edit().putInt("quran_start_sec_"+key,a).putInt("quran_end_sec_"+key,b).apply();
+                Toast.makeText(this,"تم حفظ مقطع التلاوة",Toast.LENGTH_SHORT).show();
+                dialog.dismiss();
+            }catch(Exception ex){Toast.makeText(this,"أدخل أرقاماً صحيحة",Toast.LENGTH_SHORT).show();}
+        }));
+        dialog.show();
     }
 
     private LinearLayout card(){LinearLayout c=new LinearLayout(this);c.setPadding(dp(16),dp(14),dp(16),dp(14));android.graphics.drawable.GradientDrawable b=new android.graphics.drawable.GradientDrawable();b.setColor(0xFFFFFFFF);b.setCornerRadius(dp(20));b.setStroke(dp(1),0xFFE4EAE3);c.setBackground(b);c.setElevation(dp(2));return c;}
